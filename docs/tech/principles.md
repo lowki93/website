@@ -1,6 +1,6 @@
 # Principles
 
-- Meaning never relies on hue alone: every text pair is at least 4.5:1 (3:1 for display text of 24 px or more), text is cream `#EDE6DA` on charcoal `#141210`, the one accent is light amber `#FFB340` with charcoal text on amber fills, links always carry an arrow or underline, and no red/green or red-on-dark pairs are used. (D22 set the rule; D25 replaced its white/blue palette with Dojo; spec AC18)
+- Meaning never relies on hue alone: every text pair is at least 4.5:1 (3:1 for display text of 24 px or more), text is cream `#EDE6DA` on charcoal `#141210`, the one accent is light amber `#FFB340` with charcoal text on amber fills, links in content carry an arrow or underline, while top-bar navigation links and the brand mark are identified by the navigation landmark and underline on hover and focus (code-review-4), and no red/green or red-on-dark pairs are used. (D22 set the rule; D25 replaced its white/blue palette with Dojo; spec AC18)
 - Responsive from phone to desktop, and honour `prefers-reduced-motion`: no animation, all content intact.
 - Content stays readable and every link works without JavaScript and without scroll-driven animation support: nothing stays hidden waiting for an animation.
 - External links open in a new tab with `noopener`.

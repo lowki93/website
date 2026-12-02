@@ -24,6 +24,7 @@ html{scroll-behavior:smooth}
 .top nav{display:flex;gap:4px}
 .top nav a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;text-decoration:none;color:#ede6da}
 .top nav a i{font-style:normal;color:#ffb340}
+.top nav a:hover,.top nav a:focus-visible,.mark:hover,.mark:focus-visible{text-decoration:underline;text-underline-offset:.3em}
 .hero{position:relative;padding-top:64px}
 .nm{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:210px;line-height:.84;letter-spacing:-.06em;margin:0}
 .nm .ln{display:block;overflow:hidden}
