@@ -334,3 +334,61 @@ describe('missing optional content', () => {
     expect(elements(sectionOf(withEmail, 'contact'), 'a').map((link) => link.attributes.href)).toContain('mailto:hello@example.com');
   });
 });
+
+describe('all page copy comes from content', () => {
+  const edited: Content = {
+    ...content,
+    hero: { ...content.hero, name: 'Ada Lovelace', initials: 'AL', place: 'London', brandHint: 'to the top' },
+    sections: {
+      projects: { title: 'Work', nav: 'Work nav' },
+      about: { title: 'Me', nav: 'Me nav' },
+      writing: { title: 'Posts', nav: 'Posts nav', source: 'Dev.to', readLabel: 'Open' },
+      contact: { nav: 'Hi nav', fallbackCtaLabel: 'Ping me' },
+    },
+    contact: { ...content.contact, cta: undefined },
+  };
+  const html = render(edited);
+
+  test('section titles follow content', () => {
+    expect(text(elements(sectionOf(html, 'projects'), 'h2')[0]?.inner ?? '')).toBe('Work');
+    expect(text(elements(sectionOf(html, 'about'), 'h2')[0]?.inner ?? '')).toBe('Me');
+    expect(text(elements(sectionOf(html, 'writing'), 'h2')[0]?.inner ?? '')).toBe('Posts');
+  });
+
+  test('nav labels follow content', () => {
+    const nav = elements(html, 'nav')[0]?.inner ?? '';
+    expect(elements(nav, 'a').map((link) => text(link.inner))).toEqual(['01Work nav', '02Me nav', '03Posts nav', '04Hi nav']);
+  });
+
+  test('article source and read label follow content', () => {
+    const writing = sectionOf(html, 'writing');
+    expect(text(writing)).toContain('Dev.to · Mar 2026');
+    expect(text(writing)).toContain('Open');
+    expect(text(writing)).not.toContain('Read ↗');
+  });
+
+  test('fallback call to action label follows content', () => {
+    const cta = elements(elements(sectionOf(html, 'contact'), 'h2')[0]?.inner ?? '', 'a')[0];
+    expect(text(cta?.inner ?? '')).toBe('Ping me');
+  });
+
+  test('brand name, initials and place come from explicit fields', () => {
+    expect(text(elements(html, 'header')[0]?.inner ?? '')).toContain('AL');
+    expect(text(elements(html, 'header')[0]?.inner ?? '')).toContain('Ada Lovelace');
+    expect(text(html)).toContain('Ada Lovelace · London');
+    expect(html).toContain('<span>London</span>');
+  });
+});
+
+describe('brand link accessible name', () => {
+  const mark = (html: string) => elements(html, 'a').find((link) => link.attributes.class === 'mark');
+
+  test('carries an aria-label so it stays named when its text is hidden by CSS', () => {
+    expect(mark(page)?.attributes['aria-label']).toBe('Kevin Budain, back to top');
+  });
+
+  test('escapes the label', () => {
+    const html = render({ ...content, hero: { ...content.hero, name: 'A "B" <C>' } });
+    expect(html).toContain('aria-label="A &quot;B&quot; &lt;C&gt;, back to top"');
+  });
+});
