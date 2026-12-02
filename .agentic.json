@@ -1,0 +1,3 @@
+{
+  "verify": "bun scripts/verify-skills.ts"
+}
