@@ -7,5 +7,5 @@
     "agentic-review-secrets",
     "agentic-review-access-control"
   ],
-  "verify": "bun scripts/verify-skills.ts"
+  "verify": "bun test scripts && bun scripts/verify-skills.ts"
 }
