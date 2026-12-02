@@ -1,0 +1,11 @@
+{
+  "reviewers": [
+    "code-review",
+    "ub-mode",
+    "claude-security-review",
+    "super-review",
+    "agentic-review-secrets",
+    "agentic-review-access-control"
+  ],
+  "verify": "bun test scripts && bun scripts/verify-skills.ts"
+}
