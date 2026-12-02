@@ -28,12 +28,21 @@ const entryExists = (path: string) => {
 
 const problems: string[] = [];
 
-for (const name of await lockedSkills()) {
+let locked: string[] = [];
+try {
+  locked = await lockedSkills();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exit(1);
+}
+
+for (const name of locked) {
   if (!existsSync(join(root, '.agents/skills', name, 'SKILL.md'))) problems.push(`${name}: locked but missing from .agents/skills`);
   if (!entryExists(join(root, '.claude/skills', name))) problems.push(`${name}: no .claude/skills link`);
 }
 
-for (const name of listDir(join(root, '.claude/skills'))) {
+// Dot entries (.DS_Store) are not skills.
+for (const name of listDir(join(root, '.claude/skills')).filter((entry) => !entry.startsWith('.'))) {
   // existsSync follows the symlink, so a dangling link fails here.
   const link = join(root, '.claude/skills', name);
   if (!existsSync(join(link, 'SKILL.md'))) problems.push(`${name}: .claude/skills entry does not resolve to a SKILL.md`);

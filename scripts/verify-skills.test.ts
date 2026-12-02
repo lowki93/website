@@ -3,6 +3,10 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+interface SkillsLock {
+  readonly skills?: Readonly<Record<string, unknown>>;
+}
+
 const script = resolve(import.meta.dir, 'verify-skills.ts');
 const skillNames = ['tdd', 'ponytail'] as const;
 
@@ -17,7 +21,7 @@ const linkSkill = (name: string, target = `../../.agents/skills/${name}`) => {
   symlinkSync(target, join(root, '.claude/skills', name));
 };
 
-const writeLock = (lock: object) => writeFileSync(join(root, 'skills-lock.json'), JSON.stringify(lock));
+const writeLock = (lock: SkillsLock) => writeFileSync(join(root, 'skills-lock.json'), JSON.stringify(lock));
 
 const run = async () => {
   const proc = Bun.spawn(['bun', script, root], { stdout: 'pipe', stderr: 'pipe' });
@@ -86,6 +90,13 @@ describe('verify-skills', () => {
     writeLock({});
     const result = await run();
     expect(result.exitCode).toBe(1);
-    expect(result.stderr).toContain('skills');
+    expect(result.stderr.trim()).toBe('skills-lock.json has no "skills" object');
+  });
+
+  test('ignores dot entries in .claude/skills', async () => {
+    writeFileSync(join(root, '.claude/skills/.DS_Store'), '');
+    const result = await run();
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toContain('skills ok');
   });
 });
