@@ -26,12 +26,27 @@ export interface Content {
     readonly url?: string;
   };
   readonly hero: {
-    readonly eyebrow: string;
+    readonly name: string;
+    readonly initials: string;
+    readonly place: string;
+    // Spoken after the name in the brand link's accessible name.
+    readonly brandHint: string;
     readonly heading: string;
     readonly subline: string;
     readonly primary: Link;
     readonly secondary?: Link;
     readonly stamp: string;
+  };
+  readonly sections: {
+    readonly projects: { readonly title: string; readonly nav: string };
+    readonly about: { readonly title: string; readonly nav: string };
+    readonly writing: {
+      readonly title: string;
+      readonly nav: string;
+      readonly source: string;
+      readonly readLabel: string;
+    };
+    readonly contact: { readonly nav: string; readonly fallbackCtaLabel: string };
   };
   readonly projects: readonly Project[];
   readonly about: {
@@ -78,12 +93,21 @@ export const content = {
       'Kevin Budain is a product builder and iOS tech lead in Paris: iOS, SwiftUI, architecture and full stack, turning ideas into mobile products people use.',
   },
   hero: {
-    eyebrow: 'Kevin Budain · Paris',
+    name: 'Kevin Budain',
+    initials: 'KB',
+    place: 'Paris',
+    brandHint: 'back to top',
     heading: 'Product builder.',
     subline: 'I turn ideas into mobile products people use: iOS, SwiftUI, architecture, and now the full stack.',
     primary: { label: 'See my projects', href: '#projects' },
     secondary: { label: 'GitHub ↗', href: profiles.github },
     stamp: 'IOS · SWIFTUI · ARCHITECTURE · FULL STACK ·',
+  },
+  sections: {
+    projects: { title: "Things I've built", nav: 'Projects' },
+    about: { title: 'About', nav: 'About' },
+    writing: { title: 'Writing', nav: 'Writing', source: 'Medium', readLabel: 'Read ↗' },
+    contact: { nav: 'Contact', fallbackCtaLabel: 'Say hello on LinkedIn →' },
   },
   projects: [
     {

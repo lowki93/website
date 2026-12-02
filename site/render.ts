@@ -30,36 +30,27 @@ const renderHead = (site: Content['site']) => {
   ].join('\n');
 };
 
-const splitEyebrow = (eyebrow: string) => {
-  const parts = eyebrow.split(' · ');
-  return { name: parts[0] ?? eyebrow, place: parts.at(-1) ?? eyebrow };
-};
-
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .map((word) => word.charAt(0))
-    .join('')
-    .toUpperCase();
-
 const renderIntro = (hero: Content['hero']) => {
-  const { name, place } = splitEyebrow(hero.eyebrow);
   const lines = hero.heading.split(' ').map((line) => `<b><span>${escapeHtml(line)}</span></b>`);
-  return `<div class="intro" aria-hidden="true">${lines.join('')}<div class="bar"></div><div class="mono"><span>${escapeHtml(name)}</span><span>${escapeHtml(place)}</span></div></div>`;
+  return `<div class="intro" aria-hidden="true">${lines.join('')}<div class="bar"></div><div class="mono"><span>${escapeHtml(hero.name)}</span><span>${escapeHtml(hero.place)}</span></div></div>`;
 };
 
-const renderHeader = (hero: Content['hero']) => {
-  const { name } = splitEyebrow(hero.eyebrow);
+const sectionCount = 4;
+const counter = (index: number) => String(index + 1).padStart(2, '0');
+const sectionCounter = (index: number) => `${counter(index)} / ${counter(sectionCount - 1)}`;
+
+const renderHeader = (hero: Content['hero'], sections: Content['sections']) => {
   const links = [
-    ['#projects', '01', 'Projects'],
-    ['#about', '02', 'About'],
-    ['#writing', '03', 'Writing'],
-    ['#contact', '04', 'Contact'],
-  ].map(([href, number, label]) => `<a href="${href}"><i>${number}</i>${label}</a>`);
+    ['#projects', sections.projects.nav],
+    ['#about', sections.about.nav],
+    ['#writing', sections.writing.nav],
+    ['#contact', sections.contact.nav],
+  ].map(([href, label], index) => `<a href="${href}"><i>${counter(index)}</i>${escapeHtml(label ?? '')}</a>`);
+  const brandLabel = escapeHtml(`${hero.name}, ${hero.brandHint}`);
   return [
     '<header class="top">',
     '<div class="w">',
-    `<a class="mark" href="#top"><b aria-hidden="true">${escapeHtml(initials(name))}</b><span>${escapeHtml(name)}</span></a>`,
+    `<a class="mark" href="#top" aria-label="${brandLabel}"><b aria-hidden="true">${escapeHtml(hero.initials)}</b><span>${escapeHtml(hero.name)}</span></a>`,
     `<nav aria-label="Main" class="mono">${links.join('')}</nav>`,
     '</div>',
     '</header>',
@@ -96,7 +87,7 @@ const renderHero = (hero: Content['hero']) => {
     `<text><textPath href="#circ">${escapeHtml(hero.stamp)}</textPath></text>`,
     '</svg>',
     '<span class="dot" aria-hidden="true"></span>',
-    `<p class="eyebrow mono mut">${escapeHtml(hero.eyebrow)}</p>`,
+    `<p class="eyebrow mono mut">${escapeHtml(`${hero.name} · ${hero.place}`)}</p>`,
     `<h1 class="nm">${renderHeading(hero.heading)}</h1>`,
     '<div class="rule" aria-hidden="true"></div>',
     '<div class="row">',
@@ -107,8 +98,8 @@ const renderHero = (hero: Content['hero']) => {
   ].join('\n');
 };
 
-const renderSectionHead = (title: string, counter: string) =>
-  `<div class="hd rv"><h2>${escapeHtml(title)}</h2><span class="mono mut">${counter}</span></div>`;
+const renderSectionHead = (title: string, index: number) =>
+  `<div class="hd rv"><h2>${escapeHtml(title)}</h2><span class="mono mut">${sectionCounter(index)}</span></div>`;
 
 const renderProject = (project: Project, index: number) => {
   const meta = [project.kind, project.context, project.years].filter((part): part is string => part !== undefined).map(escapeHtml);
@@ -126,10 +117,10 @@ const renderProject = (project: Project, index: number) => {
   ].join('');
 };
 
-const renderProjects = (projects: Content['projects']) =>
+const renderProjects = (projects: Content['projects'], section: Content['sections']['projects']) =>
   [
     '<section id="projects" class="sec w">',
-    renderSectionHead('Things I\'ve built', '01 / 04'),
+    renderSectionHead(section.title, 0),
     ...projects.map(renderProject),
     '</section>',
   ].join('\n');
@@ -140,11 +131,11 @@ const renderEmphasis = (statement: string) =>
     .map((part, index) => (index % 2 === 1 ? `<em>${escapeHtml(part)}</em>` : escapeHtml(part)))
     .join('');
 
-const renderAbout = (about: Content['about']) => {
+const renderAbout = (about: Content['about'], section: Content['sections']['about']) => {
   const career = about.career === undefined ? '' : renderLink(about.career, 'u mono');
   return [
     '<section id="about" class="sec w">',
-    renderSectionHead('About', '02 / 04'),
+    renderSectionHead(section.title, 1),
     '<div class="about rv">',
     `<blockquote>${renderEmphasis(about.statement)}</blockquote>`,
     `<div><p>${escapeHtml(about.body)}</p>${career}</div>`,
@@ -153,14 +144,14 @@ const renderAbout = (about: Content['about']) => {
   ].join('\n');
 };
 
-const renderArticle = (article: Article, mediumProfile: string) =>
-  `<a class="art rv" href="${escapeHtml(article.href ?? mediumProfile)}" target="_blank" rel="noopener noreferrer"><span class="mono mut">Medium · ${escapeHtml(article.date)}</span><h3>${escapeHtml(article.title)}</h3><span class="u mono">Read ↗</span></a>`;
+const renderArticle = (article: Article, mediumProfile: string, section: Content['sections']['writing']) =>
+  `<a class="art rv" href="${escapeHtml(article.href ?? mediumProfile)}" target="_blank" rel="noopener noreferrer"><span class="mono mut">${escapeHtml(section.source)} · ${escapeHtml(article.date)}</span><h3>${escapeHtml(article.title)}</h3><span class="u mono">${escapeHtml(section.readLabel)}</span></a>`;
 
-const renderWriting = (writing: Content['writing'], mediumProfile: string) =>
+const renderWriting = (writing: Content['writing'], mediumProfile: string, section: Content['sections']['writing']) =>
   [
     '<section id="writing" class="sec w">',
-    renderSectionHead('Writing', '03 / 04'),
-    `<div class="arts">${writing.map((article) => renderArticle(article, mediumProfile)).join('\n')}</div>`,
+    renderSectionHead(section.title, 2),
+    `<div class="arts">${writing.map((article) => renderArticle(article, mediumProfile, section)).join('\n')}</div>`,
     '</section>',
   ].join('\n');
 
@@ -175,12 +166,12 @@ const renderJudo = (judo: Content['judo']) =>
     '</section>',
   ].join('\n');
 
-const renderContact = (contact: Content['contact'], linkedin: string) => {
-  const cta = contact.cta ?? { label: 'Say hello on LinkedIn →', href: linkedin };
+const renderContact = (contact: Content['contact'], section: Content['sections']['contact'], linkedin: string) => {
+  const cta = contact.cta ?? { label: section.fallbackCtaLabel, href: linkedin };
   const email = contact.email === undefined ? [] : [`<a class="u" href="mailto:${escapeHtml(contact.email)}">${escapeHtml(contact.email)}</a>`];
   return [
     '<section id="contact" class="end w">',
-    `<p class="end-note mono mut">04 / 04 — ${escapeHtml(contact.note)}</p>`,
+    `<p class="end-note mono mut">${sectionCounter(3)} — ${escapeHtml(contact.note)}</p>`,
     `<h2>${renderLink(cta, '')}</h2>`,
     `<div class="links mono">${[...contact.links.map((link) => renderLink(link, 'u')), ...email].join('\n')}</div>`,
     '</section>',
@@ -198,14 +189,14 @@ export const render = (content: Content) =>
     '<body>',
     '<div class="dj">',
     renderIntro(content.hero),
-    renderHeader(content.hero),
+    renderHeader(content.hero, content.sections),
     '<main id="top">',
     renderHero(content.hero),
-    renderProjects(content.projects),
-    renderAbout(content.about),
-    renderWriting(content.writing, content.profiles.medium),
+    renderProjects(content.projects, content.sections.projects),
+    renderAbout(content.about, content.sections.about),
+    renderWriting(content.writing, content.profiles.medium, content.sections.writing),
     renderJudo(content.judo),
-    renderContact(content.contact, content.profiles.linkedin),
+    renderContact(content.contact, content.sections.contact, content.profiles.linkedin),
     '</main>',
     renderFooter(content.footer),
     '</div>',
