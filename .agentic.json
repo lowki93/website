@@ -7,5 +7,5 @@
     "agentic-review-secrets",
     "agentic-review-access-control"
   ],
-  "verify": "bun test scripts site && bun scripts/verify-skills.ts && bun site/build.ts"
+  "verify": "bun install --frozen-lockfile && bun run verify"
 }
