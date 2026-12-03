@@ -91,6 +91,7 @@ export const content = {
     title: 'Kevin Budain — Product Builder & iOS Tech Lead',
     description:
       'Kevin Budain is a product builder and iOS tech lead in Paris: iOS, SwiftUI, architecture and full stack, turning ideas into mobile products people use.',
+    url: 'https://kevinbudain.fr/',
   },
   hero: {
     name: 'Kevin Budain',

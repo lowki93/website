@@ -78,7 +78,7 @@ The full rules are in [docs/tech/principles.md](docs/tech/principles.md).
 
 `.github/workflows/pages.yml` runs on every pull request (frozen install, typecheck, tests, build) and, on every push to `main` or a manual run from `main` (Actions → Pages → Run workflow), publishes `dist/` to GitHub Pages.
 
-Enable Pages once: **Settings → Pages → Source: GitHub Actions**. On a private repository this needs GitHub Pro (or making the repository public). The site is then served at `https://lowki93.github.io/website/`; every asset path is relative so it works under `/website/` ([ADR 0002](docs/tech/adr/0002-github-pages-hosting.md)).
+Enable Pages once: **Settings → Pages → Source: GitHub Actions**. On a private repository this needs GitHub Pro (or making the repository public). The site is served at `https://kevinbudain.fr/`: set the custom domain in Settings → Pages, point the DNS A/AAAA records of the apex at GitHub Pages and the `www` CNAME at `lowki93.github.io`; the github.io address then redirects to it. The build also writes `robots.txt` and `sitemap.xml` from `site.url`. Every asset path stays relative ([ADR 0002](docs/tech/adr/0002-github-pages-hosting.md)).
 
 ## Docs
 

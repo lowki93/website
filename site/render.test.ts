@@ -58,6 +58,12 @@ describe('document head', () => {
     expect(meta(page, 'name', 'twitter:card')).toBe('summary');
   });
 
+  test('declares kevinbudain.fr as the canonical URL', () => {
+    const canonical = voidElements(page, 'link').find((attributes) => attributes.rel === 'canonical');
+    expect(canonical?.href).toBe('https://kevinbudain.fr/');
+    expect(meta(page, 'property', 'og:url')).toBe('https://kevinbudain.fr/');
+  });
+
   test('forbids scripts and third-party origins through a content security policy', () => {
     const policy = meta(page, 'http-equiv' as 'name', 'Content-Security-Policy') ?? '';
     expect(policy).toContain("script-src 'none'");
