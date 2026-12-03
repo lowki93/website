@@ -1,0 +1,16 @@
+{
+  "name": "website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch site/serve.ts",
+    "build": "bun site/build.ts",
+    "test": "bun test scripts site",
+    "typecheck": "tsc -p tsconfig.json",
+    "verify": "bun run typecheck && bun run test && bun scripts/verify-skills.ts && bun run build"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "typescript": "7.0.2"
+  }
+}
