@@ -15,7 +15,7 @@ Host on GitHub Pages, deployed by a GitHub Actions workflow on every push to `ma
 
 - Free and in-repo.
 - The repo is private, so Pages needs GitHub Pro or a public repo; the owner must enable Pages.
-- The site is served under `/website/`, so all asset paths must be relative (never root-absolute).
+- The github.io address serves the site under `/website/`, so all asset paths must be relative (never root-absolute).
 - Asset paths stay relative, so the site works on the custom domain and the github.io address alike.
 
 ## History

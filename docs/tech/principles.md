@@ -7,6 +7,6 @@
 - Never render a placeholder: a missing fact is hidden or falls back (no email hides it, no article URL links to the Medium profile, contact falls back to LinkedIn).
 - All content lives in one easy-to-edit source, separate from layout.
 - The page ships no runtime JavaScript. ([ADR-0001](adr/0001-static-site-generated-by-bun.md))
-- All asset paths are relative: the site lives under `/website/`. ([ADR-0002](adr/0002-github-pages-hosting.md))
+- All asset paths are relative: the site works both at `https://kevinbudain.fr/` and at its github.io address under `/website/`. ([ADR-0002](adr/0002-github-pages-hosting.md))
 - No third-party request at runtime: fonts and assets are self-hosted. ([ADR-0003](adr/0003-self-hosted-fonts.md))
 - Every behaviour that can be asserted on rendered HTML has a test at `render()`. ([ADR-0004](adr/0004-single-render-test-seam.md))
