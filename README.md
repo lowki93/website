@@ -42,9 +42,9 @@ Then open http://localhost:4173. `make dev` builds the site, serves `dist/` on `
 | `make typecheck` | Typecheck `site/` and `scripts/` |
 | `make verify` | Full gate: frozen install, typecheck, tests, skills check, build |
 
-Or run the scripts directly: `bun run dev`, `bun run build`, `bun run test`, `bun run typecheck`, `bun run verify`.
+Or run the scripts directly: `bun run dev`, `bun run build`, `bun run test`, `bun run typecheck`, `bun run verify` (the same gate as `make verify`, without the frozen install).
 
-To check the page on a phone, serve `dist/` on your network address from a device on the same Wi-Fi, for example with `bunx serve dist`. Touch-only effects (project rows filling as they scroll past) only show on a real touch screen.
+To check the page on a phone on the same Wi-Fi, run `make build`, then serve `dist/` on your network address, for example with `bunx serve dist` (it fetches the latest `serve` from npm). Touch effects (project rows filling as they scroll past) need a touch screen, or touch emulation in your browser's devtools, and a browser with scroll-driven animations (Chrome, Edge, Safari 26+).
 
 ## Edit the content
 
@@ -53,8 +53,8 @@ Everything a visitor reads lives in `site/content.ts`, typed by the `Content` in
 | Section | Field | Notes |
 |---|---|---|
 | Page title, description, URL | `site` | Used for the `<title>`, search and link previews. `url` adds the canonical and `og:url` tags. |
-| Hero | `hero` | `heading` is the `h1` ("Product builder."), `subline` the sentence below, `primary` / `secondary` the two buttons, `stamp` the rotating text. |
-| Section titles and nav labels | `sections` | Titles, nav labels, the article source label and the fallback contact label. |
+| Hero | `hero` | `heading` is the `h1` ("Product builder.") and also fills the intro curtain, one word per line; `subline` is the sentence below; `primary` is the main button and the optional `secondary` an underlined link; `stamp` is the rotating text. |
+| Section titles and nav labels | `sections` | Titles, nav labels, the article source and "Read" labels, and the fallback contact label. |
 | Projects | `projects` | Ordered list. `context` ("at Sorare") and `links` are optional. |
 | About | `about` | Wrap the emphasised words of `statement` in `*asterisks*`. `career` is the "Full career on LinkedIn" link. |
 | Articles | `writing` | Without `href`, an article links to the Medium profile. |
@@ -69,14 +69,14 @@ A missing optional value is hidden or falls back; the site never shows a placeho
 - **Style "Dojo":** warm charcoal `#141210`, cream text `#EDE6DA`, one accent, light amber `#FFB340`. Display type Bricolage Grotesque, text Instrument Sans, labels IBM Plex Mono.
 - **Motion is CSS only:** intro curtain, line reveals, scroll-driven reveals (Chrome, Edge, Safari 26+), project rows that fill on hover or while crossing the screen on touch, and the "LA 2028" outline that grows from the middle.
 - **Reduced motion:** with `prefers-reduced-motion: reduce` there is no intro and no animation; all content stays visible.
-- **Readable by everyone:** every text pair is at least 4.5:1 (checked by `site/palette.test.ts`), meaning never relies on colour alone, and links in content carry an arrow or underline.
+- **Readable by everyone:** every text pair is at least 4.5:1, or 3:1 for display text of 24 px and more (checked by `site/palette.test.ts`), meaning never relies on colour alone, and links in content carry an arrow or underline.
 - **Works without JavaScript** and down to 390 px wide phones.
 
 The full rules are in [docs/tech/principles.md](docs/tech/principles.md).
 
 ## Deploy
 
-`.github/workflows/pages.yml` runs on every pull request (frozen install, typecheck, tests, build) and, on every push to `main`, publishes `dist/` to GitHub Pages.
+`.github/workflows/pages.yml` runs on every pull request (frozen install, typecheck, tests, build) and, on every push to `main` or a manual run from `main` (Actions → Pages → Run workflow), publishes `dist/` to GitHub Pages.
 
 Enable Pages once: **Settings → Pages → Source: GitHub Actions**. On a private repository this needs GitHub Pro (or making the repository public). The site is then served at `https://lowki93.github.io/website/`; every asset path is relative so it works under `/website/` ([ADR 0002](docs/tech/adr/0002-github-pages-hosting.md)).
 
