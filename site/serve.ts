@@ -12,7 +12,8 @@ export const createHandler = (root: string) => async (request: Request) => {
   } catch {
     return new Response('Not found', { status: 404 });
   }
-  const target = resolve(root, `.${decoded === '/' ? '/index.html' : decoded}`);
+  // A folder path such as /projects/sorare/ serves its index.html, as GitHub Pages does.
+  const target = resolve(root, `.${decoded.endsWith('/') ? `${decoded}index.html` : decoded}`);
   if (target !== root && !target.startsWith(root + sep)) {
     return new Response('Not found', { status: 404 });
   }

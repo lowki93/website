@@ -30,21 +30,14 @@ const textPairs: [string, string, string][] = [
   ['muted text on charcoal page', muted, charcoal],
   ['tag text on charcoal page', tag, charcoal],
   ['amber numbers and hover links on charcoal page', amber, charcoal],
-  ['charcoal text on amber (button, judo band, intro, row fill)', charcoal, amber],
+  ['charcoal text on amber (button, judo band, project call to action, intro, row fill)', charcoal, amber],
   ['hover-ink text on amber row fill', hoverInk, amber],
   ['charcoal text on cream button hover', charcoal, cream],
 ];
 
-// Display text of 24 px or more only needs 3:1; the outline year is the one use.
-const displayPairs: [string, string, string][] = [['outline year stroke on amber', charcoal, amber]];
-
 describe('palette contrast', () => {
   test.each(textPairs)('%s is at least 4.5:1', (_name, foreground, background) => {
     expect(contrast(foreground, background)).toBeGreaterThanOrEqual(4.5);
-  });
-
-  test.each(displayPairs)('%s is at least 3:1', (_name, foreground, background) => {
-    expect(contrast(foreground, background)).toBeGreaterThanOrEqual(3);
   });
 
   test('contrast formula matches the known black on white ratio of 21:1', () => {

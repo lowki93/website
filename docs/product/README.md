@@ -2,4 +2,4 @@
 
 | Entry | Description |
 |---|---|
-| [portfolio-website](portfolio-website.md) | One-page showcase presenting Kevin Budain as a product builder |
+| [portfolio-website](portfolio-website.md) | Showcase presenting Kevin Budain as a product builder and iOS tech lead, with one page per project |

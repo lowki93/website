@@ -1,16 +1,36 @@
-import type { Article, Content, Project } from './content.ts';
+import type { Article, Content, Link, Project } from './content.ts';
+
+export interface Page {
+  // Path inside dist/, e.g. "index.html" or "projects/sorare/index.html".
+  readonly path: string;
+  readonly html: string;
+}
 
 const escapeHtml = (value: string) =>
   value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
+// JSON-LD sits in a <script> data block: "<" is escaped so no text can close the element.
+const jsonLd = (data: unknown) => `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`;
+
 const contentSecurityPolicy =
   "default-src 'none'; script-src 'none'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'";
 
-const renderHead = (site: Content['site']) => {
-  const title = escapeHtml(site.title);
-  const description = escapeHtml(site.description);
-  const canonical = site.url === undefined ? [] : [`<link rel="canonical" href="${escapeHtml(site.url)}">`];
-  const ogUrl = site.url === undefined ? [] : [`<meta property="og:url" content="${escapeHtml(site.url)}">`];
+export const projectFolder = (project: Pick<Project, 'slug'>) => `projects/${project.slug}/`;
+
+interface Head {
+  readonly title: string;
+  readonly description: string;
+  readonly type: 'website' | 'article';
+  // Relative path back to the site root: "" on the home page, "../../" on a project page.
+  readonly root: string;
+  readonly url?: string;
+  readonly data: unknown;
+}
+
+const renderHead = (head: Head) => {
+  const title = escapeHtml(head.title);
+  const description = escapeHtml(head.description);
+  const url = head.url === undefined ? undefined : escapeHtml(head.url);
   return [
     '<head>',
     '<meta charset="utf-8">',
@@ -20,37 +40,48 @@ const renderHead = (site: Content['site']) => {
     `<meta name="description" content="${description}">`,
     `<meta property="og:title" content="${title}">`,
     `<meta property="og:description" content="${description}">`,
-    '<meta property="og:type" content="website">',
-    ...ogUrl,
+    `<meta property="og:type" content="${head.type}">`,
+    ...(url === undefined ? [] : [`<meta property="og:url" content="${url}">`]),
     '<meta name="twitter:card" content="summary">',
-    ...canonical,
-    '<link rel="stylesheet" href="styles.css">',
-    // T2: add font preloads here if wanted.
+    ...(url === undefined ? [] : [`<link rel="canonical" href="${url}">`]),
+    `<link rel="stylesheet" href="${head.root}styles.css">`,
+    jsonLd(head.data),
     '</head>',
   ].join('\n');
 };
+
+const pageUrl = (site: Content['site'], path: string) => (site.url === undefined ? undefined : new URL(path, site.url).href);
+
+const person = (content: Content) => ({
+  '@type': 'Person',
+  name: content.person.name,
+  jobTitle: content.person.jobTitle,
+  ...(content.site.url === undefined ? {} : { url: content.site.url }),
+  address: { '@type': 'PostalAddress', addressLocality: content.hero.place },
+  knowsAbout: content.person.knowsAbout,
+  sameAs: [content.profiles.linkedin, content.profiles.github, content.profiles.medium],
+});
+
+const counter = (index: number) => String(index + 1).padStart(2, '0');
 
 const renderIntro = (hero: Content['hero']) => {
   const lines = hero.heading.split(' ').map((line) => `<b><span>${escapeHtml(line)}</span></b>`);
   return `<div class="intro" aria-hidden="true">${lines.join('')}<div class="bar"></div><div class="mono"><span>${escapeHtml(hero.name)}</span><span>${escapeHtml(hero.place)}</span></div></div>`;
 };
 
-const sectionCount = 4;
-const counter = (index: number) => String(index + 1).padStart(2, '0');
-const sectionCounter = (index: number) => `${counter(index)} / ${counter(sectionCount - 1)}`;
-
-const renderHeader = (hero: Content['hero'], sections: Content['sections']) => {
+const renderHeader = (content: Content, root: string) => {
+  const { hero, sections } = content;
   const links = [
-    ['#projects', sections.projects.nav],
-    ['#about', sections.about.nav],
-    ['#writing', sections.writing.nav],
-    ['#contact', sections.contact.nav],
-  ].map(([href, label], index) => `<a href="${href}"><i>${counter(index)}</i>${escapeHtml(label ?? '')}</a>`);
+    ['work', sections.work.nav],
+    ['about', sections.about.nav],
+    ['contact', sections.contact.nav],
+  ].map(([id, label]) => `<a href="${root}#${id}">${escapeHtml(label ?? '')}</a>`);
   const brandLabel = escapeHtml(`${hero.name}, ${hero.brandHint}`);
+  const brandHref = root === '' ? '#top' : root;
   return [
     '<header class="top">',
     '<div class="w">',
-    `<a class="mark" href="#top" aria-label="${brandLabel}"><b aria-hidden="true">${escapeHtml(hero.initials)}</b><span>${escapeHtml(hero.name)}</span></a>`,
+    `<a class="mark" href="${brandHref}" aria-label="${brandLabel}"><b aria-hidden="true">${escapeHtml(hero.initials)}</b><span>${escapeHtml(hero.name)}</span></a>`,
     `<nav aria-label="Main" class="mono">${links.join('')}</nav>`,
     '</div>',
     '</header>',
@@ -71,23 +102,18 @@ const renderHeading = (heading: string) => {
 
 const isExternal = (href: string) => /^https?:\/\//.test(href);
 
-const renderLink = (link: { readonly label: string; readonly href: string }, className: string, inner = escapeHtml(link.label)) => {
+const renderLink = (link: Link, className: string, inner = escapeHtml(link.label)) => {
   const external = isExternal(link.href) ? ' target="_blank" rel="noopener noreferrer"' : '';
   const classAttribute = className === '' ? '' : ` class="${className}"`;
   return `<a${classAttribute} href="${escapeHtml(link.href)}"${external}>${inner}</a>`;
 };
 
 const renderHero = (hero: Content['hero']) => {
-  const secondary =
-    hero.secondary === undefined ? '' : `<div class="side-secondary">${renderLink(hero.secondary, 'u mono')}</div>`;
+  const status = hero.status === undefined ? '' : `<p class="status mono">${escapeHtml(hero.status)}</p>`;
+  const secondary = hero.secondary === undefined ? '' : renderLink(hero.secondary, 'u mono');
   return [
     '<section class="hero w">',
-    '<svg class="stamp" viewBox="0 0 150 150" aria-hidden="true">',
-    '<defs><path id="circ" d="M75,75 m-60,0 a60,60 0 1,1 120,0 a60,60 0 1,1 -120,0"></path></defs>',
-    `<text><textPath href="#circ">${escapeHtml(hero.stamp)}</textPath></text>`,
-    '</svg>',
-    '<span class="dot" aria-hidden="true"></span>',
-    `<p class="eyebrow mono mut">${escapeHtml(`${hero.name} · ${hero.place}`)}</p>`,
+    status,
     `<h1 class="nm">${renderHeading(hero.heading)}</h1>`,
     '<div class="rule" aria-hidden="true"></div>',
     '<div class="row">',
@@ -98,30 +124,27 @@ const renderHero = (hero: Content['hero']) => {
   ].join('\n');
 };
 
-const renderSectionHead = (title: string, index: number) =>
-  `<div class="hd rv"><h2>${escapeHtml(title)}</h2><span class="mono mut">${sectionCounter(index)}</span></div>`;
+const renderSectionHead = (title: string, aside: string) =>
+  `<div class="hd rv"><h2>${escapeHtml(title)}</h2><span class="mono mut">${escapeHtml(aside)}</span></div>`;
 
-const renderProject = (project: Project, index: number) => {
-  const meta = [project.kind, project.context, project.years].filter((part): part is string => part !== undefined).map(escapeHtml);
-  const tags = project.tags.length === 0 ? '' : `<div class="tgs">${project.tags.map((tag) => `<span class="tg">${escapeHtml(tag)}</span>`).join('')}</div>`;
-  const links =
-    project.links === undefined || project.links.length === 0
-      ? ''
-      : `<div class="pl mono">${project.links.map((link) => renderLink(link, 'u')).join('')}</div>`;
-  return [
-    '<article class="pj rv">',
-    `<span class="n">${String(index + 1).padStart(2, '0')}</span>`,
-    `<div><span class="mono mut">${meta.join(' · ')}</span><h3>${escapeHtml(project.title)}</h3></div>`,
-    `<div><p>${escapeHtml(project.description)}</p>${tags}${links}</div>`,
-    '</article>',
-  ].join('');
-};
+const projectMeta = (project: Project) =>
+  [project.kind, project.context, project.years].filter((part): part is string => part !== undefined).map(escapeHtml).join(' · ');
 
-const renderProjects = (projects: Content['projects'], section: Content['sections']['projects']) =>
+const renderProjectRow = (project: Project, index: number) =>
   [
-    '<section id="projects" class="sec w">',
-    renderSectionHead(section.title, 0),
-    ...projects.map(renderProject),
+    `<a class="pj rv" href="${escapeHtml(projectFolder(project))}">`,
+    `<span class="n">${counter(index)}</span>`,
+    `<span class="pt"><span class="mono mut">${projectMeta(project)}</span><h3>${escapeHtml(project.title)}</h3></span>`,
+    `<span class="ps">${escapeHtml(project.summary)}</span>`,
+    '<span class="go" aria-hidden="true">→</span>',
+    '</a>',
+  ].join('');
+
+const renderWork = (content: Content) =>
+  [
+    '<section id="work" class="sec w">',
+    renderSectionHead(content.sections.work.title, `${content.projects.length} ${content.sections.work.count}`),
+    ...content.projects.map(renderProjectRow),
     '</section>',
   ].join('\n');
 
@@ -131,49 +154,54 @@ const renderEmphasis = (statement: string) =>
     .map((part, index) => (index % 2 === 1 ? `<em>${escapeHtml(part)}</em>` : escapeHtml(part)))
     .join('');
 
-const renderAbout = (about: Content['about'], section: Content['sections']['about']) => {
+const renderArticle = (article: Article, content: Content) =>
+  `<a href="${escapeHtml(article.href ?? content.profiles.medium)}" target="_blank" rel="noopener noreferrer"><span class="mono mut">${escapeHtml(content.sections.writing.source)} · ${escapeHtml(article.date)}</span>${escapeHtml(article.title)} ↗</a>`;
+
+const renderAbout = (content: Content) => {
+  const { about } = content;
   const career = about.career === undefined ? '' : renderLink(about.career, 'u mono');
+  const reads = content.writing.length === 0 ? '' : `<div class="reads">${content.writing.map((article) => renderArticle(article, content)).join('')}</div>`;
   return [
     '<section id="about" class="sec w">',
-    renderSectionHead(section.title, 1),
-    '<div class="about rv">',
+    renderSectionHead(content.sections.about.title, content.hero.place),
+    '<div class="ab rv">',
     `<blockquote>${renderEmphasis(about.statement)}</blockquote>`,
-    `<div><p>${escapeHtml(about.body)}</p>${career}</div>`,
+    `<div class="col"><p>${escapeHtml(about.body)}</p>${career}${reads}</div>`,
     '</div>',
     '</section>',
   ].join('\n');
 };
 
-const renderArticle = (article: Article, mediumProfile: string, section: Content['sections']['writing']) =>
-  `<a class="art rv" href="${escapeHtml(article.href ?? mediumProfile)}" target="_blank" rel="noopener noreferrer"><span class="mono mut">${escapeHtml(section.source)} · ${escapeHtml(article.date)}</span><h3>${escapeHtml(article.title)}</h3><span class="u mono">${escapeHtml(section.readLabel)}</span></a>`;
-
-const renderWriting = (writing: Content['writing'], mediumProfile: string, section: Content['sections']['writing']) =>
-  [
-    '<section id="writing" class="sec w">',
-    renderSectionHead(section.title, 2),
-    `<div class="arts">${writing.map((article) => renderArticle(article, mediumProfile, section)).join('\n')}</div>`,
-    '</section>',
-  ].join('\n');
-
 const renderJudo = (judo: Content['judo']) =>
-  [
-    '<section id="judo" class="judo">',
-    '<div class="w">',
-    `<h2 class="rv">${judo.heading.split('\n').map(escapeHtml).join(' <br>')}</h2>`,
-    `<p class="rv">${escapeHtml(judo.text)}</p>`,
-    '</div>',
-    `<span class="yr" aria-hidden="true"><span class="yr-d">${escapeHtml(judo.outline)}</span><span class="yr-m">${escapeHtml(judo.outlineShort)}</span></span>`,
-    '</section>',
-  ].join('\n');
+  ['<section id="judo" class="judo">', '<div class="w">', `<h2>${escapeHtml(judo.heading)}</h2>`, `<p>${escapeHtml(judo.text)}</p>`, '</div>', '</section>'].join('\n');
 
-const renderContact = (contact: Content['contact'], section: Content['sections']['contact'], linkedin: string) => {
-  const cta = contact.cta ?? { label: section.fallbackCtaLabel, href: linkedin };
+const contactCta = (content: Content): Link => content.contact.cta ?? { label: content.sections.contact.fallbackCtaLabel, href: content.profiles.linkedin };
+
+const renderConsulting = (consulting: Content['contact']['consulting']) =>
+  consulting === undefined
+    ? ''
+    : [
+        '<div class="alt">',
+        `<p class="mono mut">${escapeHtml(consulting.eyebrow)}</p>`,
+        `<h3>${escapeHtml(consulting.title)}</h3>`,
+        `<ul>${consulting.offers.map((offer) => `<li>${escapeHtml(offer)}</li>`).join('')}</ul>`,
+        renderLink(consulting.cta, 'u mono'),
+        '</div>',
+      ].join('');
+
+const renderContact = (content: Content) => {
+  const { contact } = content;
   const email = contact.email === undefined ? [] : [`<a class="u" href="mailto:${escapeHtml(contact.email)}">${escapeHtml(contact.email)}</a>`];
   return [
     '<section id="contact" class="end w">',
-    `<p class="end-note mono mut">${sectionCounter(3)} — ${escapeHtml(contact.note)}</p>`,
-    `<h2>${renderLink(cta, '')}</h2>`,
+    '<div class="ct">',
+    '<div class="main">',
+    `<p class="end-note mono mut">${escapeHtml(contact.note)}</p>`,
+    `<h2>${renderLink(contactCta(content), '')}</h2>`,
     `<div class="links mono">${[...contact.links.map((link) => renderLink(link, 'u')), ...email].join('\n')}</div>`,
+    '</div>',
+    renderConsulting(contact.consulting),
+    '</div>',
     '</section>',
   ].join('\n');
 };
@@ -181,26 +209,118 @@ const renderContact = (contact: Content['contact'], section: Content['sections']
 const renderFooter = (footer: Content['footer']) =>
   `<footer class="foot w mono mut"><span>${escapeHtml(footer.left)}</span><span>${escapeHtml(footer.right)}</span></footer>`;
 
-export const render = (content: Content) =>
-  [
-    '<!doctype html>',
-    '<html lang="en">',
-    renderHead(content.site),
-    '<body>',
-    '<div class="dj">',
-    renderIntro(content.hero),
-    renderHeader(content.hero, content.sections),
-    '<main id="top">',
-    renderHero(content.hero),
-    renderProjects(content.projects, content.sections.projects),
-    renderAbout(content.about, content.sections.about),
-    renderWriting(content.writing, content.profiles.medium, content.sections.writing),
-    renderJudo(content.judo),
-    renderContact(content.contact, content.sections.contact, content.profiles.linkedin),
-    '</main>',
-    renderFooter(content.footer),
-    '</div>',
-    '</body>',
-    '</html>',
-    '',
-  ].join('\n');
+const document = (head: Head, body: readonly string[]) =>
+  ['<!doctype html>', '<html lang="en">', renderHead(head), '<body>', '<div class="dj">', ...body, '</div>', '</body>', '</html>', ''].join('\n');
+
+export const render = (content: Content) => {
+  const url = pageUrl(content.site, '');
+  return document(
+    {
+      title: content.site.title,
+      description: content.site.description,
+      type: 'website',
+      root: '',
+      ...(url === undefined ? {} : { url }),
+      data: { '@context': 'https://schema.org', '@type': 'ProfilePage', ...(url === undefined ? {} : { url }), mainEntity: person(content) },
+    },
+    [
+      renderIntro(content.hero),
+      renderHeader(content, ''),
+      '<main id="top">',
+      renderHero(content.hero),
+      renderWork(content),
+      renderAbout(content),
+      renderJudo(content.judo),
+      renderContact(content),
+      '</main>',
+      renderFooter(content.footer),
+    ],
+  );
+};
+
+const renderList = (items: readonly string[]) => `<ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
+
+const renderFacts = (content: Content, project: Project) => {
+  const labels = content.sections.project;
+  const related = content.projects.find((other) => other.slug === project.related && other.slug !== project.slug);
+  const facts: [string, string][] = [
+    ...(project.context === undefined ? [] : [[labels.context, escapeHtml(project.context)] as [string, string]]),
+    [labels.years, escapeHtml(project.years)],
+    ...(project.tags.length === 0 ? [] : [[labels.keywords, project.tags.map(escapeHtml).join(' · ')] as [string, string]]),
+    ...(project.links === undefined || project.links.length === 0
+      ? []
+      : [[labels.links, project.links.map((link) => renderLink(link, 'u')).join(' ')] as [string, string]]),
+    ...(related === undefined
+      ? []
+      : [[labels.related, renderLink({ label: `${related.title} →`, href: `../${related.slug}/` }, 'u')] as [string, string]]),
+  ];
+  return `<dl class="mono">${facts.map(([term, value]) => `<dt class="mut">${escapeHtml(term)}</dt><dd>${value}</dd>`).join('')}</dl>`;
+};
+
+export const renderProject = (content: Content, index: number) => {
+  const project = content.projects[index];
+  if (project === undefined) throw new RangeError(`No project at index ${index}`);
+  const labels = content.sections.project;
+  const root = '../../';
+  const next = content.projects[(index + 1) % content.projects.length];
+  const url = pageUrl(content.site, projectFolder(project));
+  const results = project.results === undefined || project.results.length === 0 ? [] : [`<h2>${escapeHtml(labels.results)}</h2>`, renderList(project.results)];
+  const consulting = content.contact.consulting;
+  const repository = project.links?.find((link) => link.href.startsWith(content.profiles.github));
+  return document(
+    {
+      title: `${project.seo.title} — ${content.person.name}`,
+      description: project.seo.description,
+      type: 'article',
+      root,
+      ...(url === undefined ? {} : { url }),
+      data: {
+        '@context': 'https://schema.org',
+        '@type': repository === undefined ? 'CreativeWork' : 'SoftwareSourceCode',
+        name: project.title,
+        headline: project.seo.title,
+        description: project.seo.description,
+        ...(url === undefined ? {} : { url }),
+        ...(repository === undefined ? {} : { codeRepository: repository.href }),
+        keywords: project.tags,
+        author: person(content),
+      },
+    },
+    [
+      renderHeader(content, root),
+      '<main id="top">',
+      '<section class="ph w">',
+      `<a class="back mono mut" href="${root}#work">${escapeHtml(labels.back)}</a>`,
+      `<p class="mono mut">${counter(index)} · ${projectMeta(project)}</p>`,
+      `<h1>${escapeHtml(project.title)}</h1>`,
+      `<p class="lead">${escapeHtml(project.lead)}</p>`,
+      '<div class="cs">',
+      '<div class="body">',
+      `<h2>${escapeHtml(labels.challenge)}</h2>`,
+      `<p>${escapeHtml(project.challenge)}</p>`,
+      `<h2>${escapeHtml(labels.did)}</h2>`,
+      renderList(project.did),
+      ...results,
+      '</div>',
+      `<aside>${renderFacts(content, project)}</aside>`,
+      '</div>',
+      '</section>',
+      '<section class="cta">',
+      '<div class="w">',
+      `<h2>${renderLink({ label: labels.hire, href: contactCta(content).href }, '')}</h2>`,
+      consulting === undefined ? '' : `<div class="sm"><p>${escapeHtml(labels.consultingPrompt)}</p>${renderLink(consulting.cta, 'u mono')}</div>`,
+      '</div>',
+      '</section>',
+      next === undefined || next.slug === project.slug
+        ? ''
+        : `<a class="next w" href="../${escapeHtml(next.slug)}/"><span class="mono mut">${escapeHtml(labels.next)}</span><b>${escapeHtml(next.title)} →</b></a>`,
+      '</main>',
+      renderFooter(content.footer),
+    ],
+  );
+};
+
+export const pages = (content: Content): readonly Page[] => [
+  { path: 'index.html', html: render(content) },
+  ...content.projects.map((project, index) => ({ path: `${projectFolder(project)}index.html`, html: renderProject(content, index) })),
+];
