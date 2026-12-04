@@ -701,14 +701,14 @@ describe('language switch', () => {
       const target = lang === 'fr' ? 'en' : 'fr';
       expect(link?.attributes.class).toBe('lang mono');
       expect(text(link?.inner ?? '')).toBe(site[target].language.short);
-      expect(link?.attributes['aria-label']).toBe(site[target].language.name);
+      expect(link?.attributes['aria-label']).toBe(`${site[target].language.short}, ${site[target].language.name}`);
       expect(link?.attributes.hreflang).toBe(target);
       expect(link?.attributes.lang).toBe(target);
     });
     expect(text(switches(frenchHome)[0]?.inner ?? '')).toBe('EN');
-    expect(switches(frenchHome)[0]?.attributes['aria-label']).toBe('English version');
+    expect(switches(frenchHome)[0]?.attributes['aria-label']).toBe('EN, English version');
     expect(text(switches(home)[0]?.inner ?? '')).toBe('FR');
-    expect(switches(home)[0]?.attributes['aria-label']).toBe('Version française');
+    expect(switches(home)[0]?.attributes['aria-label']).toBe('FR, Version française');
   });
 
   test('sits after the nav, in the same wrapper', () => {
