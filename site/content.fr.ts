@@ -80,17 +80,19 @@ export const french = ({ siteUrl, name, initials, profiles, slugs, repositories 
       summary: 'Le système téléphonique sur IP des équipes support et ventes, connecté à plus de 250 outils comme Salesforce ou HubSpot.',
       lead: 'Aircall remplace le standard téléphonique des entreprises : leurs équipes appellent via le cloud, et chaque conversation remonte dans leurs outils.',
       challenge:
-        'Donner aux équipes une app iOS pour passer et recevoir leurs appels pro, partie de zéro, puis la faire grandir avec l’entreprise, de 3 à 650 personnes.',
+        'Donner aux équipes une app iOS pour passer et recevoir leurs appels pro, en partant de zéro, puis la faire évoluer avec le produit.',
       did: [
-        'J’ai construit un SDK d’appels au-dessus de PJSIP.',
-        'J’ai mis l’app en ligne en trois mois.',
-        'Je l’ai reconstruite en SwiftUI au fil de la croissance de l’entreprise.',
+        'J’ai livré une première version en trois mois.',
+        'J’ai refait toute la stack d’appel côté backend, en Ruby, autour d’une machine à états.',
+        'J’ai monté une équipe iOS de cinq personnes.',
+        'J’ai réécrit toute l’app en SwiftUI et Combine.',
+        'J’ai mis en place le DDD (Domain-Driven Design).',
       ],
       tags: ['VoIP', 'SwiftUI', 'Combine'],
       seo: {
         title: 'Aircall iOS : la téléphonie cloud dans la poche, dès le premier commit',
         description:
-          'Comment Kevin Budain a construit l’app iOS d’Aircall, la téléphonie d’entreprise dans le cloud, dès son premier commit : un SDK d’appels au-dessus de PJSIP, en ligne en trois mois, reconstruite en SwiftUI pendant que l’entreprise passait de 3 à 650 personnes.',
+          'Comment Kevin Budain a construit l’app iOS d’Aircall, la téléphonie d’entreprise dans le cloud, dès son premier commit : une première version en trois mois, la stack d’appel backend refaite en Ruby, une équipe iOS de cinq personnes, puis l’app réécrite en SwiftUI et Combine, avec le DDD.',
       },
     },
     {

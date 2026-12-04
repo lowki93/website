@@ -129,6 +129,20 @@ describe('French copy', () => {
     ]);
   });
 
+  test('lists what Kevin brought to Aircall, without the headcount', () => {
+    const aircall = fr.projects.find((project) => project.slug === shared.slugs.aircall);
+    expect(aircall?.challenge).toBe('Donner aux équipes une app iOS pour passer et recevoir leurs appels pro, en partant de zéro, puis la faire évoluer avec le produit.');
+    expect(aircall?.did).toEqual([
+      'J’ai livré une première version en trois mois.',
+      'J’ai refait toute la stack d’appel côté backend, en Ruby, autour d’une machine à états.',
+      'J’ai monté une équipe iOS de cinq personnes.',
+      'J’ai réécrit toute l’app en SwiftUI et Combine.',
+      'J’ai mis en place le DDD (Domain-Driven Design).',
+    ]);
+    expect(aircall?.seo.description).not.toContain('650');
+    expect(aircall?.seo.description).not.toContain('PJSIP');
+  });
+
   test('puts a non-breaking space before French double punctuation', () => {
     for (const [path, text] of strings(fr)) {
       expect(text, path).not.toMatch(/\S [:;?!»]/);

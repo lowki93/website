@@ -78,7 +78,13 @@ export const english = ({ siteUrl, name, initials, profiles, slugs, repositories
       summary: 'The iOS app from its first commit, while the company grew from 3 to 650 people.',
       lead: "Aircall's iOS app from its first commit: a calling app built from nothing, then grown with the company.",
       challenge: 'Ship a calling app on iOS from scratch, then keep it moving while the company grew from 3 to 650 people.',
-      did: ['Built a calling SDK over PJSIP.', 'Took the app live in three months.', 'Rebuilt it in SwiftUI as the company grew.'],
+      did: [
+        'Built a calling SDK over PJSIP.',
+        'Took the app live in three months.',
+        'Rebuilt it in SwiftUI as the company grew.',
+        'Rebuilt the backend call stack in Ruby, around a state machine.',
+        'Built an iOS team of five.',
+      ],
       tags: ['VoIP', 'SwiftUI', 'Combine'],
       seo: {
         title: 'Aircall iOS: a calling app from the first commit',
