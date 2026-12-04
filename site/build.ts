@@ -1,7 +1,7 @@
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { site } from './content.ts';
-import { pages } from './render.ts';
+import { pages, transitionStyles } from './render.ts';
 import { llmsTxt, robotsTxt, sitePaths, sitemapXml } from './seo.ts';
 
 const outputDirectory = resolve(import.meta.dir, '../dist');
@@ -25,7 +25,8 @@ for (const [name, body] of seoFiles) {
   if (body !== undefined) writeFileSync(join(outputDirectory, name), body);
 }
 
-cpSync(join(import.meta.dir, 'styles.css'), join(outputDirectory, 'styles.css'));
+const stylesheet = readFileSync(join(import.meta.dir, 'styles.css'), 'utf8');
+writeFileSync(join(outputDirectory, 'styles.css'), `${stylesheet}\n${transitionStyles(site.fr.projects.map((project) => project.slug))}`);
 cpSync(join(import.meta.dir, 'fonts'), join(outputDirectory, 'fonts'), { recursive: true });
 const images = join(import.meta.dir, 'images');
 if (existsSync(images)) cpSync(images, join(outputDirectory, 'images'), { recursive: true });

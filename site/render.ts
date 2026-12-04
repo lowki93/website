@@ -20,6 +20,10 @@ export const projectFolder = (project: Pick<Project, 'slug'>) => `projects/${pro
 const otherLang = (lang: Lang): Lang => (lang === 'fr' ? 'en' : 'fr');
 
 // Folder of a language inside dist/ and the site URL: French at the root, English under en/.
+// One rule per slug: the CSP forbids style attributes, so each title gets its view-transition-name from the stylesheet.
+export const transitionStyles = (slugs: readonly string[]) =>
+  slugs.map((slug) => `.vt-${slug}{view-transition-name:pj-${slug}}\n`).join('');
+
 export const languageFolder = (lang: Lang) => (lang === 'fr' ? '' : 'en/');
 
 // Built path of a page: subpath is '' for the home page or a project folder such as "projects/sorare/".
@@ -181,7 +185,7 @@ const renderProjectRow = (project: Project, index: number) =>
   [
     `<a class="pj rv" href="${escapeHtml(projectFolder(project))}">`,
     `<span class="n">${counter(index)}</span>`,
-    `<span class="pt"><span class="mono mut">${projectMeta(project)}</span><h3>${escapeHtml(project.title)}</h3></span>`,
+    `<span class="pt"><span class="mono mut">${projectMeta(project)}</span><h3 class="vt-${escapeHtml(project.slug)}">${escapeHtml(project.title)}</h3></span>`,
     `<span class="ps">${escapeHtml(project.summary)}</span>`,
     '<span class="go" aria-hidden="true">→</span>',
     '</a>',
@@ -371,7 +375,7 @@ export const renderProject = (site: Site, lang: Lang, index: number) => {
       '<section class="ph w">',
       `<a class="back mono mut" href="${root}#work">${escapeHtml(labels.back)}</a>`,
       `<p class="mono mut">${counter(index)} · ${projectMeta(project)}</p>`,
-      `<h1>${escapeHtml(project.title)}</h1>`,
+      `<h1 class="vt-${escapeHtml(project.slug)}">${escapeHtml(project.title)}</h1>`,
       `<p class="lead">${escapeHtml(project.lead)}</p>`,
       '<div class="cs">',
       '<div class="body">',

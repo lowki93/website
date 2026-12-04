@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { content, site } from './content.ts';
 import type { Content, Lang } from './content.ts';
-import { pages, relativePath, render, renderProject } from './render.ts';
+import { pages, relativePath, render, renderProject, transitionStyles } from './render.ts';
 
 interface Element {
   readonly tag: string;
@@ -789,5 +789,39 @@ describe('article titles', () => {
     const articles = elements(sectionOf(frenchHome, 'about'), 'span').filter((span) => span.attributes.lang === 'en');
     expect(articles.map((span) => text(span.inner))).toEqual(site.fr.writing.map((article) => article.title));
     expect(elements(sectionOf(home, 'about'), 'span').filter((span) => span.attributes.lang !== undefined)).toHaveLength(0);
+  });
+});
+
+describe('project title transition', () => {
+  const transitionClasses = (html: string) => [...html.matchAll(/class="([^"]*)"/g)].flatMap((match) => (match[1] ?? '').split(/\s+/)).filter((name) => name.startsWith('vt-'));
+  const slugs = content.projects.map((project) => project.slug);
+  const css = readFileSync(join(import.meta.dir, 'styles.css'), 'utf8');
+
+  test.each([
+    ['french', frenchHome],
+    ['english', home],
+  ])('%s home gives each project row title its own vt class', (_name, html) => {
+    const rows = elements(sectionOf(html, 'work'), 'a').filter((row) => row.attributes.class?.startsWith('pj'));
+    expect(rows.map((row) => elements(row.inner, 'h3')[0]?.attributes.class)).toEqual(slugs.map((slug) => `vt-${slug}`));
+    const classes = transitionClasses(html);
+    expect(new Set(classes).size).toBe(classes.length);
+  });
+
+  test('project page h1 carries its vt class and nothing else does yet', () => {
+    expect(elements(sorare, 'h1')[0]?.attributes.class).toBe(`vt-${content.projects[0]?.slug}`);
+    expect(transitionClasses(sorare)).toEqual([`vt-${content.projects[0]?.slug}`]);
+  });
+
+  test('transitionStyles holds one view-transition-name rule per slug', () => {
+    expect(transitionStyles(['sorare', 'swift-routing'])).toBe(
+      '.vt-sorare{view-transition-name:pj-sorare}\n.vt-swift-routing{view-transition-name:pj-swift-routing}\n',
+    );
+    expect(transitionStyles([])).toBe('');
+  });
+
+  test('stylesheet opts in to view transitions and turns them off under reduced motion', () => {
+    expect(css).toContain('@view-transition{navigation:auto}');
+    const reduced = css.match(/@media \(prefers-reduced-motion:reduce\)\{([\s\S]*?)\n\}/)?.[1] ?? '';
+    expect(reduced).toContain('@view-transition{navigation:none}');
   });
 });

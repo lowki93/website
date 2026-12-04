@@ -184,7 +184,10 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 @keyframes mrow{0%,100%{color:#a39b8f}40%,60%{color:#3a2a20}}
 }
 }
+@view-transition{navigation:auto}
+::view-transition-group(*){animation-duration:.5s;animation-timing-function:cubic-bezier(.6,0,.2,1)}
 @media (prefers-reduced-motion:reduce){
+@view-transition{navigation:none}
 html{scroll-behavior:auto}
 .dj *{animation:none !important;transition:none !important}
 .intro{display:none}
