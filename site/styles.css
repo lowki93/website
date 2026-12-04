@@ -185,6 +185,7 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 }
 }
 @view-transition{navigation:auto}
+.next b span{display:inline-block}
 ::view-transition-group(*){animation-duration:.5s;animation-timing-function:cubic-bezier(.6,0,.2,1)}
 @media (prefers-reduced-motion:reduce){
 @view-transition{navigation:none}

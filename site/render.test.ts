@@ -829,4 +829,8 @@ describe('project title transition', () => {
     const reduced = css.match(/@media \(prefers-reduced-motion:reduce\)\{([\s\S]*?)\n\}/)?.[1] ?? '';
     expect(reduced).toContain('@view-transition{navigation:none}');
   });
+
+  test('the next project title morphs as one box, so a wrapped title cannot skip the transition', () => {
+    expect(css).toMatch(/\.next b span\{[^}]*display:inline-block/);
+  });
 });

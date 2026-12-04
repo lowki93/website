@@ -19,11 +19,11 @@ export const projectFolder = (project: Pick<Project, 'slug'>) => `projects/${pro
 
 const otherLang = (lang: Lang): Lang => (lang === 'fr' ? 'en' : 'fr');
 
-// Folder of a language inside dist/ and the site URL: French at the root, English under en/.
 // One rule per slug: the CSP forbids style attributes, so each title gets its view-transition-name from the stylesheet.
 export const transitionStyles = (slugs: readonly string[]) =>
   slugs.map((slug) => `.vt-${slug}{view-transition-name:pj-${slug}}\n`).join('');
 
+// Folder of a language inside dist/ and the site URL: French at the root, English under en/.
 export const languageFolder = (lang: Lang) => (lang === 'fr' ? '' : 'en/');
 
 // Built path of a page: subpath is '' for the home page or a project folder such as "projects/sorare/".
