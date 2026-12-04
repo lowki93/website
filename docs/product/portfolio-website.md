@@ -2,7 +2,7 @@
 
 ## Problem
 
-Kevin Budain is an iOS tech lead who builds products end to end and is looking for a Tech Lead or Head of Mobile role, open to short consulting on the side. LinkedIn reads like a CV, hides most of it behind a sign-in wall and buries what he builds under a list of employers. A visitor has no single place that shows in seconds what he does, what he built and how to reach him.
+Kevin Budain is an iOS tech lead who builds products end to end and is looking for a lead or product builder role, open to short consulting on the side. LinkedIn reads like a CV, hides most of it behind a sign-in wall and buries what he builds under a list of employers. A visitor has no single place that shows in seconds what he does, what he built and how to reach him.
 
 ## Audience
 
@@ -12,11 +12,11 @@ Recruiters and hiring managers first, then teams needing short iOS help, and tec
 
 A **showcase, not a CV**: Kevin is presented as a **product builder** and iOS tech lead. No employer timeline, no career stats, no downloadable CV. Companies appear only as the context of a project; a "Full career on LinkedIn" link covers the rest.
 
-**What Kevin is looking for** is said at once and drives every call to action: a **Tech Lead or Head of Mobile role (CDI) first**, **short iOS consulting second**. Every page leads to hiring first; consulting is offered next to it, never instead of it.
+**What Kevin is looking for** is said at once and drives every call to action: a **lead or product builder role (CDI) first** (tech lead, head of mobile, AI-native product roles), **short iOS consulting second**. Every page leads to hiring first; consulting is offered next to it, never instead of it.
 
 ## Navigation path
 
-A visitor always has a next step: home → project row → project page → "Hiring a Tech Lead who ships like this? Let's talk" (LinkedIn), with "Ask about consulting" beside it and the next project below. The hero's main button goes straight to contact.
+A visitor always has a next step: home → project row → project page → "Hiring someone who ships like this? Let's talk" (LinkedIn), with "Ask about consulting" beside it and the next project below. The hero's main button goes straight to contact.
 
 ## Pages
 
@@ -28,11 +28,11 @@ Short enough to read in under three screens on a desktop and four on a phone.
 
 | Order | Section | Content |
 |---|---|---|
-| 1 | Hero | Status badge "Open to Tech Lead & Head of Mobile roles", h1 "Product builder." (only h1), one-line subline. Main button "Hiring? Let's talk" (to contact), secondary "See my work" |
+| 1 | Hero | Status badge "Open to lead & product builder roles", h1 "Product builder." (only h1), one-line subline. Main button "Hiring? Let's talk" (to contact), secondary "See my work" |
 | 2 | Work | Five numbered project rows: meta line (kind, context, years), title, one-line summary, arrow. The whole row links to the project page |
 | 3 | About | Optional photo, short statement in Kevin's voice, one line of background, "How I work" (soft skills) and "What I do" (know-how) as two short lists, "Full career on LinkedIn", and the two Medium articles. Without a photo the text takes the whole width |
-| 4 | Judo | "Road to LA 2028." band (professional judoka) |
-| 5 | Contact | "Hiring a Tech Lead? Let's talk" (LinkedIn); LinkedIn, GitHub and Medium; beside it "Also available: short iOS consulting" with three offers |
+| 4 | Judo | "Road to LA 2028." band (international judoka for Cameroon) |
+| 5 | Contact | "Hiring a product builder? Let's talk" (LinkedIn); LinkedIn, GitHub and Medium; beside it "Also available: short iOS consulting" with three offers |
 | 6 | Footer | |
 
 ### Project page (`/projects/<slug>/`)

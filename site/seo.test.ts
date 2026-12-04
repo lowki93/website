@@ -57,7 +57,7 @@ describe('llmsTxt', () => {
   });
 
   test('states the open roles, the consulting offers and the profiles', () => {
-    expect(llms).toContain('- Open to Tech Lead & Head of Mobile roles');
+    expect(llms).toContain('- Open to lead & product builder roles');
     expect(llms).toContain('- Short iOS consulting: Architecture audit, Swift 6 & SwiftUI migration, Navigation with swift-routing');
     expect(llms).toContain(`- [LinkedIn](${content.profiles.linkedin})`);
   });

@@ -79,7 +79,7 @@ describe('document head', () => {
   test('the home page is an English document titled for an iOS tech lead and product builder', () => {
     expect(home).toContain('<html lang="en">');
     expect(text(elements(home, 'title')[0]?.inner ?? '')).toBe('Kevin Budain — iOS Tech Lead & Product Builder');
-    expect(meta(home, 'name', 'description')).toContain('Tech Lead and Head of Mobile roles');
+    expect(meta(home, 'name', 'description')).toContain('lead and product builder roles');
     expect(meta(home, 'property', 'og:type')).toBe('website');
     expect(meta(home, 'name', 'twitter:card')).toBe('summary');
   });
@@ -166,7 +166,7 @@ describe('home: hero and navigation', () => {
     const headings = elements(home, 'h1');
     expect(headings).toHaveLength(1);
     expect(text(headings[0]?.inner ?? '')).toBe('Product builder.');
-    expect(text(home)).toContain('Open to Tech Lead & Head of Mobile roles');
+    expect(text(home)).toContain('Open to lead & product builder roles');
     expect(text(home)).toContain(content.hero.subline);
   });
 
@@ -306,9 +306,9 @@ describe('home: contact and footer', () => {
   const contact = sectionOf(home, 'contact');
 
   test('states the open roles and leads with hiring, to LinkedIn', () => {
-    expect(text(contact)).toContain('Open to Tech Lead & Head of Mobile roles');
+    expect(text(contact)).toContain('Open to lead & product builder roles');
     const cta = elements(elements(contact, 'h2')[0]?.inner ?? '', 'a')[0];
-    expect(text(cta?.inner ?? '')).toBe("Hiring a Tech Lead? Let's talk →");
+    expect(text(cta?.inner ?? '')).toBe("Hiring a product builder? Let's talk →");
     expect(cta?.attributes.href).toBe(content.profiles.linkedin);
   });
 
@@ -368,7 +368,7 @@ describe('project page', () => {
   test('lists context, years, keywords and the related project', () => {
     const facts = elements(sorare.match(/<dl[^>]*>([\s\S]*?)<\/dl>/)?.[0] ?? '', 'dt').map((term) => text(term.inner));
     expect(facts).toEqual(['Context', 'Years', 'Keywords', 'Related']);
-    expect(text(sorare)).toContain('Fantasy sports · NFT cards · Swift 6');
+    expect(text(sorare)).toContain('Fantasy sports · Digital collectibles · Swift 6');
     expect(links(sorare.match(/<aside>([\s\S]*?)<\/aside>/)?.[1] ?? '')).toEqual([['swift-routing →', '../swift-routing/']]);
   });
 
@@ -383,7 +383,7 @@ describe('project page', () => {
   test('ends with hiring first, consulting second', () => {
     const cta = sorare.match(/<section class="cta">([\s\S]*?)<\/section>/)?.[1] ?? '';
     expect(links(cta)).toEqual([
-      ["Hiring a Tech Lead who ships like this? Let's talk →", content.profiles.linkedin],
+      ["Hiring someone who ships like this? Let's talk →", content.profiles.linkedin],
       ['Ask about consulting →', content.profiles.linkedin],
     ]);
     expect(text(cta)).toContain('Same problem on your app?');

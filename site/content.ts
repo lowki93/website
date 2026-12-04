@@ -145,7 +145,7 @@ export const content = {
   site: {
     title: 'Kevin Budain — iOS Tech Lead & Product Builder',
     description:
-      'Kevin Budain is an iOS tech lead and product builder in Paris, open to Tech Lead and Head of Mobile roles: SwiftUI, Swift 6, architecture and full stack.',
+      'Kevin Budain is an iOS tech lead and product builder in Paris, open to lead and product builder roles: SwiftUI, Swift 6, architecture and full stack.',
     url: 'https://kevinbudain.fr/',
   },
   person: {
@@ -158,7 +158,7 @@ export const content = {
     initials: 'KB',
     place: 'Paris',
     brandHint: 'home',
-    status: 'Open to Tech Lead & Head of Mobile roles',
+    status: 'Open to lead & product builder roles',
     heading: 'Product builder.',
     subline: 'iOS tech lead in Paris. I turn ideas into mobile products people use: SwiftUI, architecture, and now the full stack.',
     primary: { label: "Hiring? Let's talk", href: '#contact' },
@@ -179,7 +179,7 @@ export const content = {
       keywords: 'Keywords',
       links: 'Links',
       related: 'Related',
-      hire: "Hiring a Tech Lead who ships like this? Let's talk →",
+      hire: "Hiring someone who ships like this? Let's talk →",
       consultingPrompt: 'Same problem on your app?',
       next: 'Next project',
     },
@@ -199,7 +199,7 @@ export const content = {
         'Moved the app to Swift 6.',
         'Rewrote its navigation, the need that later became swift-routing.',
       ],
-      tags: ['Fantasy sports', 'NFT cards', 'Swift 6'],
+      tags: ['Fantasy sports', 'Digital collectibles', 'Swift 6'],
       related: 'swift-routing',
       seo: {
         title: 'Sorare iOS: one codebase for every sport',
@@ -311,11 +311,11 @@ export const content = {
   ],
   judo: {
     heading: 'Road to LA 2028.',
-    text: "Outside the IDE, I'm a professional judoka training for the Olympics. On the mat as in a codebase: fall, get up, fix it properly.",
+    text: "Outside the IDE, I'm an international judoka for Cameroon, training for the Olympics. On the mat as in a codebase: fall, get up, fix it properly.",
   },
   contact: {
-    note: 'Open to Tech Lead & Head of Mobile roles',
-    cta: { label: "Hiring a Tech Lead? Let's talk →", href: profiles.linkedin },
+    note: 'Open to lead & product builder roles',
+    cta: { label: "Hiring a product builder? Let's talk →", href: profiles.linkedin },
     links: [
       { label: 'LinkedIn ↗', href: profiles.linkedin },
       { label: 'GitHub ↗', href: profiles.github },
