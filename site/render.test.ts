@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { content } from './content.ts';
-import type { Content } from './content.ts';
-import { pages, render, renderProject } from './render.ts';
+import { content, site } from './content.ts';
+import type { Content, Lang } from './content.ts';
+import { pages, relativePath, render, renderProject } from './render.ts';
 
 interface Element {
   readonly tag: string;
@@ -50,21 +50,35 @@ const structuredData = (html: string) => {
 
 const links = (html: string) => elements(html, 'a').map((link) => [text(link.inner), link.attributes.href]);
 
-const home = render(content);
-const projectPages = content.projects.map((_, index) => renderProject(content, index));
-const sorare = renderProject(content, 0);
-const swiftRouting = renderProject(content, 3);
+// English variants of the content: the other language stays the real one.
+const renderEn = (variant: Content) => render({ ...site, en: variant }, 'en');
+const renderProjectEn = (variant: Content, index: number) => renderProject({ ...site, en: variant }, 'en', index);
+
+const home = renderEn(content);
+const projectPages = content.projects.map((_, index) => renderProjectEn(content, index));
+const sorare = renderProjectEn(content, 0);
+const swiftRouting = renderProjectEn(content, 3);
 const allPages = [home, ...projectPages];
+const frenchHome = render(site, 'fr');
+const frenchProjects = site.fr.projects.map((_, index) => renderProject(site, 'fr', index));
+const frenchSorare = frenchProjects[0] ?? '';
+const everyPage = pages(site);
 
 describe('pages', () => {
-  test('are the home page and one page per project, each in its own folder', () => {
-    expect(pages(content).map((page) => page.path)).toEqual([
+  test('are French at the root and English under en/, each page in its own folder', () => {
+    expect(pages(site).map((page) => page.path)).toEqual([
       'index.html',
       'projects/sorare/index.html',
       'projects/aircall/index.html',
       'projects/async/index.html',
       'projects/swift-routing/index.html',
       'projects/harness/index.html',
+      'en/index.html',
+      'en/projects/sorare/index.html',
+      'en/projects/aircall/index.html',
+      'en/projects/async/index.html',
+      'en/projects/swift-routing/index.html',
+      'en/projects/harness/index.html',
     ]);
   });
 
@@ -90,16 +104,16 @@ describe('document head', () => {
     expect(meta(sorare, 'property', 'og:type')).toBe('article');
   });
 
-  test('every page declares its own canonical URL on kevinbudain.fr', () => {
-    expect(canonical(home)).toBe('https://kevinbudain.fr/');
-    expect(meta(home, 'property', 'og:url')).toBe('https://kevinbudain.fr/');
-    expect(canonical(sorare)).toBe('https://kevinbudain.fr/projects/sorare/');
-    expect(meta(sorare, 'property', 'og:url')).toBe('https://kevinbudain.fr/projects/sorare/');
+  test('every English page declares its own canonical URL under /en/', () => {
+    expect(canonical(home)).toBe('https://kevinbudain.fr/en/');
+    expect(meta(home, 'property', 'og:url')).toBe('https://kevinbudain.fr/en/');
+    expect(canonical(sorare)).toBe('https://kevinbudain.fr/en/projects/sorare/');
+    expect(meta(sorare, 'property', 'og:url')).toBe('https://kevinbudain.fr/en/projects/sorare/');
   });
 
   test('without a site URL no page declares a canonical URL', () => {
     const withoutUrl: Content = { ...content, site: { title: 'T', description: 'D' } };
-    [render(withoutUrl), renderProject(withoutUrl, 0)].forEach((html) => {
+    [renderEn(withoutUrl), renderProjectEn(withoutUrl, 0)].forEach((html) => {
       expect(canonical(html)).toBeUndefined();
       expect(meta(html, 'property', 'og:url')).toBeUndefined();
     });
@@ -115,8 +129,10 @@ describe('document head', () => {
 
   test('links the stylesheet by a relative path from each page', () => {
     const stylesheet = (html: string) => voidElements(html, 'link').find((attributes) => attributes.rel === 'stylesheet')?.href;
-    expect(stylesheet(home)).toBe('styles.css');
-    expect(stylesheet(sorare)).toBe('../../styles.css');
+    expect(stylesheet(frenchHome)).toBe('styles.css');
+    expect(stylesheet(frenchSorare)).toBe('../../styles.css');
+    expect(stylesheet(home)).toBe('../styles.css');
+    expect(stylesheet(sorare)).toBe('../../../styles.css');
   });
 
   test('ships no executable script and no style attribute', () => {
@@ -142,7 +158,7 @@ describe('structured data', () => {
 
   test('a project page describes the work and its author', () => {
     const data = structuredData(sorare);
-    expect(data).toMatchObject({ '@type': 'CreativeWork', name: 'Fantasy sports, with cards you own', url: 'https://kevinbudain.fr/projects/sorare/' });
+    expect(data).toMatchObject({ '@type': 'CreativeWork', name: 'Fantasy sports, with cards you own', url: 'https://kevinbudain.fr/en/projects/sorare/' });
     expect(data.author).toMatchObject({ '@type': 'Person', name: 'Kevin Budain' });
   });
 
@@ -155,7 +171,7 @@ describe('structured data', () => {
 
   test('text cannot close the data block', () => {
     const hostile: Content = { ...content, person: { ...content.person, name: '</script><script>alert(1)</script>' } };
-    const html = render(hostile);
+    const html = renderEn(hostile);
     expect(html).not.toContain('<script>alert(1)');
     expect((structuredData(html).mainEntity as { name: string }).name).toBe('</script><script>alert(1)</script>');
   });
@@ -269,9 +285,9 @@ describe('home: about, writing and judo', () => {
   });
 
   test('a group without items is hidden, and no groups means no lists', () => {
-    const emptyOne = render({ ...content, about: { ...content.about, groups: [{ title: 'Empty', items: [] }, ...content.about.groups] } });
+    const emptyOne = renderEn({ ...content, about: { ...content.about, groups: [{ title: 'Empty', items: [] }, ...content.about.groups] } });
     expect(text(sectionOf(emptyOne, 'about'))).not.toContain('Empty');
-    expect(render({ ...content, about: { ...content.about, groups: [] } })).not.toContain('class="qs"');
+    expect(renderEn({ ...content, about: { ...content.about, groups: [] } })).not.toContain('class="qs"');
   });
 
   test('without a photo there is no image', () => {
@@ -280,7 +296,7 @@ describe('home: about, writing and judo', () => {
 
   test('a photo is shown with its description and size, from the images folder', () => {
     const photo = { src: 'kevin.jpg', alt: 'Kevin Budain, smiling', width: 800, height: 1000 };
-    const html = render({ ...content, about: { ...content.about, photo } });
+    const html = renderEn({ ...content, about: { ...content.about, photo } });
     const image = voidElements(sectionOf(html, 'about'), 'img')[0];
     expect(image).toMatchObject({ src: 'images/kevin.jpg', alt: 'Kevin Budain, smiling', width: '800', height: '1000' });
     expect((structuredData(html).mainEntity as { image: string }).image).toBe('https://kevinbudain.fr/images/kevin.jpg');
@@ -288,11 +304,11 @@ describe('home: about, writing and judo', () => {
 
   test('an article with its own address links there instead of the Medium profile', () => {
     const withAddress: Content = { ...content, writing: [{ date: 'Mar 2026', title: 'Own', href: 'https://medium.com/@budainkevin/own' }] };
-    expect(elements(sectionOf(render(withAddress), 'about'), 'a').map((link) => link.attributes.href)).toContain('https://medium.com/@budainkevin/own');
+    expect(elements(sectionOf(renderEn(withAddress), 'about'), 'a').map((link) => link.attributes.href)).toContain('https://medium.com/@budainkevin/own');
   });
 
   test('without articles there is no reading list', () => {
-    expect(render({ ...content, writing: [] })).not.toContain('class="reads"');
+    expect(renderEn({ ...content, writing: [] })).not.toContain('class="reads"');
   });
 
   test('judo reads "Road to LA 2028."', () => {
@@ -361,7 +377,7 @@ describe('project page', () => {
   test('shows results only when there are some', () => {
     expect(text(sorare)).not.toContain('Results');
     const projects = content.projects.map((project, index) => (index === 0 ? { ...project, results: ['Crash-free sessions up to 99.9%.'] } : project));
-    const html = renderProject({ ...content, projects }, 0);
+    const html = renderProjectEn({ ...content, projects }, 0);
     expect(text(html)).toContain('Results Crash-free sessions up to 99.9%.');
   });
 
@@ -411,7 +427,7 @@ describe('project page', () => {
   });
 
   test('throws for a project that does not exist', () => {
-    expect(() => renderProject(content, content.projects.length)).toThrow(RangeError);
+    expect(() => renderProjectEn(content, content.projects.length)).toThrow(RangeError);
   });
 });
 
@@ -446,19 +462,35 @@ describe('links', () => {
       .forEach((href) => expect(home).toContain(`id="${href.slice(1)}"`));
   });
 
-  test('every link from a project page to a page of the site points at a built page', () => {
-    const built = new Set(pages(content).map((page) => page.path));
-    projectPages.forEach((html) => {
-      elements(html, 'a')
-        .map((link) => link.attributes.href ?? '')
-        .filter((href) => href.startsWith('../'))
-        .map((href) => new URL(href, 'https://site.test/projects/x/'))
-        .forEach((url) => {
-          const path = `${url.pathname.slice(1)}index.html`;
-          expect(built.has(path)).toBe(true);
-          if (url.hash !== '') expect(home).toContain(`id="${url.hash.slice(1)}"`);
-        });
+  test('every internal link of all 12 pages resolves to a built file and none starts with a slash', () => {
+    const built = new Set([...everyPage.map((page) => page.path), 'styles.css']);
+    everyPage.forEach((page) => {
+      const internal = elements(page.html, 'a').map((link) => link.attributes.href ?? '').filter((href) => !/^(https?:|mailto:)/.test(href));
+      const stylesheet = voidElements(page.html, 'link').find((attributes) => attributes.rel === 'stylesheet')?.href ?? '';
+      [...internal, stylesheet].forEach((href) => {
+        expect(href).not.toMatch(/^\//);
+        const url = new URL(href, `https://site.test/${page.path}`);
+        const path = url.pathname.endsWith('/') ? `${url.pathname.slice(1)}index.html` : url.pathname.slice(1);
+        expect(built.has(path)).toBe(true);
+        if (url.hash !== '') {
+          const target = everyPage.find((candidate) => candidate.path === path);
+          expect(target?.html).toContain(`id="${url.hash.slice(1)}"`);
+        }
+      });
     });
+  });
+});
+
+describe('relativePath', () => {
+  test('goes up to the common folder and down to the target', () => {
+    expect(relativePath('index.html', 'en/index.html')).toBe('en/');
+    expect(relativePath('en/index.html', 'index.html')).toBe('../');
+    expect(relativePath('projects/sorare/index.html', 'en/projects/sorare/index.html')).toBe('../../en/projects/sorare/');
+    expect(relativePath('en/projects/sorare/index.html', 'projects/sorare/index.html')).toBe('../../../projects/sorare/');
+    expect(relativePath('en/projects/sorare/index.html', 'en/index.html')).toBe('../../');
+    expect(relativePath('en/index.html', 'en/index.html')).toBe('');
+    expect(relativePath('en/projects/sorare/index.html', 'styles.css')).toBe('../../../styles.css');
+    expect(relativePath('index.html', 'styles.css')).toBe('styles.css');
   });
 });
 
@@ -471,13 +503,13 @@ describe('placeholders', () => {
 describe('content as the single source', () => {
   test('changing a value in the content changes the rendered page', () => {
     const changed: Content = { ...content, hero: { ...content.hero, subline: 'A brand new subline.' } };
-    expect(text(render(changed))).toContain('A brand new subline.');
-    expect(text(render(changed))).not.toContain(content.hero.subline);
+    expect(text(renderEn(changed))).toContain('A brand new subline.');
+    expect(text(renderEn(changed))).not.toContain(content.hero.subline);
   });
 
   test('labels of the project page follow content', () => {
     const labels = { ...content.sections.project, challenge: 'Problem', did: 'Done', next: 'Then' };
-    const html = renderProject({ ...content, sections: { ...content.sections, project: labels } }, 0);
+    const html = renderProjectEn({ ...content, sections: { ...content.sections, project: labels } }, 0);
     expect(text(html)).toContain('Problem');
     expect(text(html)).toContain('Done');
     expect(text(html)).toContain('Then');
@@ -492,8 +524,8 @@ describe('content as the single source', () => {
       writing: [{ date: 'Mar <2026>', title: '"Quotes" & <tags>', href: 'https://example.com/?a=1&b="2"' }],
       projects: content.projects.map((project) => ({ ...project, title: '<i>x</i>', challenge: '<img src=y>' })),
     };
-    const html = render(hostile);
-    const page = renderProject(hostile, 0);
+    const html = renderEn(hostile);
+    const page = renderProjectEn(hostile, 0);
     expect(html).not.toContain('<img');
     expect(page).not.toContain('<img');
     expect(page).not.toContain('<i>x</i>');
@@ -514,8 +546,8 @@ describe('missing optional content', () => {
     about: { ...content.about, career: undefined },
     contact: { ...content.contact, cta: undefined, email: undefined, consulting: undefined },
   };
-  const html = render(withoutOptionals);
-  const page = renderProject(withoutOptionals, 0);
+  const html = renderEn(withoutOptionals);
+  const page = renderProjectEn(withoutOptionals, 0);
 
   test('omits the status badge, secondary hero link, career link and consulting', () => {
     expect(html).not.toContain('class="status');
@@ -547,12 +579,12 @@ describe('missing optional content', () => {
   });
 
   test('shows the email as a link when one is provided', () => {
-    const withEmail = render({ ...content, contact: { ...content.contact, email: 'hello@example.com' } });
+    const withEmail = renderEn({ ...content, contact: { ...content.contact, email: 'hello@example.com' } });
     expect(elements(sectionOf(withEmail, 'contact'), 'a').map((link) => link.attributes.href)).toContain('mailto:hello@example.com');
   });
 
   test('a single project links to no next project', () => {
-    const single = renderProject({ ...content, projects: content.projects.slice(0, 1) }, 0);
+    const single = renderProjectEn({ ...content, projects: content.projects.slice(0, 1) }, 0);
     expect(single).not.toContain('class="next');
   });
 });
@@ -570,7 +602,7 @@ describe('all page copy comes from content', () => {
     },
     contact: { ...content.contact, cta: undefined },
   };
-  const html = render(edited);
+  const html = renderEn(edited);
 
   test('section titles, counts and nav labels follow content', () => {
     expect(text(elements(sectionOf(html, 'work'), 'h2')[0]?.inner ?? '')).toBe('Things');
@@ -600,7 +632,7 @@ describe('brand link accessible name', () => {
   });
 
   test('escapes the label', () => {
-    const html = render({ ...content, hero: { ...content.hero, name: 'A "B" <C>' } });
+    const html = renderEn({ ...content, hero: { ...content.hero, name: 'A "B" <C>' } });
     expect(html).toContain('aria-label="A &quot;B&quot; &lt;C&gt;, home"');
   });
 });
@@ -612,13 +644,116 @@ describe('visitor-facing strings come from content', () => {
   } as unknown as Content;
 
   test('the nav landmark name is the content value', () => {
-    const navs = [render(other), renderProject(other, 0)].map((html) => elements(html, 'nav')[0]?.attributes['aria-label']);
+    const navs = [renderEn(other), renderProjectEn(other, 0)].map((html) => elements(html, 'nav')[0]?.attributes['aria-label']);
     expect(navs).toEqual(['Principal', 'Principal']);
     expect(elements(home, 'nav')[0]?.attributes['aria-label']).toBe('Main');
   });
 
   test('the project count is composed by the content template, not by render', () => {
-    expect(text(sectionOf(render(other), 'work'))).toContain('5 réalisations');
+    expect(text(sectionOf(renderEn(other), 'work'))).toContain('5 réalisations');
     expect(text(sectionOf(home, 'work'))).toContain('5 projects');
+  });
+});
+
+describe('language of each page', () => {
+  test('root pages are French documents, /en/ pages English ones', () => {
+    [frenchHome, ...frenchProjects].forEach((html) => expect(html).toContain('<html lang="fr">'));
+    allPages.forEach((html) => expect(html).toContain('<html lang="en">'));
+  });
+
+  test('the French home page speaks French', () => {
+    expect(text(frenchHome)).toContain('Vous recrutez ? Parlons-en');
+    expect(links(elements(frenchHome, 'nav')[0]?.inner ?? '').map(([label]) => label)).toEqual([
+      site.fr.sections.work.nav,
+      site.fr.sections.about.nav,
+      site.fr.sections.contact.nav,
+    ]);
+    expect(elements(frenchHome, 'nav')[0]?.attributes['aria-label']).toBe(site.fr.sections.nav.label);
+  });
+
+  test('French project pages use French copy', () => {
+    expect(text(elements(frenchSorare, 'h1')[0]?.inner ?? '')).toBe(site.fr.projects[0]?.title ?? '');
+    expect(links(frenchSorare)).toContainEqual([site.fr.sections.project.back, '../../#work']);
+  });
+});
+
+describe('language switch', () => {
+  const switches = (html: string) => elements(html, 'a').filter((link) => (link.attributes.class ?? '').split(' ').includes('lang'));
+  const all: readonly (readonly [Lang, string, string])[] = [
+    ['fr', 'index.html', frenchHome],
+    ...frenchProjects.map((html, index) => ['fr', `projects/${site.fr.projects[index]?.slug}/index.html`, html] as const),
+    ['en', 'en/index.html', home],
+    ...projectPages.map((html, index) => ['en', `en/projects/${site.en.projects[index]?.slug}/index.html`, html] as const),
+  ];
+
+  test('French pages show EN labelled "English version", English pages FR labelled "Version française"', () => {
+    all.forEach(([lang, , html]) => {
+      const [link, ...rest] = switches(html);
+      expect(rest).toHaveLength(0);
+      const target = lang === 'fr' ? 'en' : 'fr';
+      expect(link?.attributes.class).toBe('lang mono');
+      expect(text(link?.inner ?? '')).toBe(site[target].language.short);
+      expect(link?.attributes['aria-label']).toBe(site[target].language.name);
+      expect(link?.attributes.hreflang).toBe(target);
+      expect(link?.attributes.lang).toBe(target);
+    });
+    expect(text(switches(frenchHome)[0]?.inner ?? '')).toBe('EN');
+    expect(switches(frenchHome)[0]?.attributes['aria-label']).toBe('English version');
+    expect(text(switches(home)[0]?.inner ?? '')).toBe('FR');
+    expect(switches(home)[0]?.attributes['aria-label']).toBe('Version française');
+  });
+
+  test('sits after the nav, in the same wrapper', () => {
+    all.forEach(([, , html]) => expect(html).toMatch(/<div class="tr"><nav [^>]*>[\s\S]*?<\/nav><a class="lang mono"/));
+  });
+
+  test('its href resolves to the same page in the other language', () => {
+    all.forEach(([lang, path, html]) => {
+      const href = switches(html)[0]?.attributes.href ?? '';
+      const url = new URL(href, `https://site.test/${path}`);
+      const resolved = `${url.pathname.slice(1)}index.html`;
+      const twin = lang === 'fr' ? `en/${path}` : path.replace(/^en\//, '');
+      expect(resolved).toBe(twin);
+    });
+  });
+});
+
+describe('alternates and canonical on French pages', () => {
+  const alternates = (html: string) =>
+    Object.fromEntries(voidElements(html, 'link').filter((attributes) => attributes.rel === 'alternate').map((attributes) => [attributes.hreflang, attributes.href]));
+
+  test('French pages are canonical at the root with fr, en and x-default alternates', () => {
+    expect(canonical(frenchHome)).toBe('https://kevinbudain.fr/');
+    expect(meta(frenchHome, 'property', 'og:url')).toBe('https://kevinbudain.fr/');
+    expect(canonical(frenchSorare)).toBe('https://kevinbudain.fr/projects/sorare/');
+    expect(alternates(frenchSorare)).toEqual({
+      fr: 'https://kevinbudain.fr/projects/sorare/',
+      en: 'https://kevinbudain.fr/en/projects/sorare/',
+      'x-default': 'https://kevinbudain.fr/projects/sorare/',
+    });
+    expect(structuredData(frenchSorare).url).toBe('https://kevinbudain.fr/projects/sorare/');
+  });
+
+  test('English pages carry the same alternates, x-default pointing at French', () => {
+    expect(alternates(home)).toEqual({
+      fr: 'https://kevinbudain.fr/',
+      en: 'https://kevinbudain.fr/en/',
+      'x-default': 'https://kevinbudain.fr/',
+    });
+  });
+
+  test('without a site URL there is no alternate', () => {
+    const withoutUrl = { fr: { ...site.fr, site: { title: 'T', description: 'D' } }, en: { ...site.en, site: { title: 'T', description: 'D' } } };
+    [render(withoutUrl, 'fr'), renderProject(withoutUrl, 'en', 0)].forEach((html) => {
+      expect(voidElements(html, 'link').filter((attributes) => attributes.rel === 'alternate')).toHaveLength(0);
+    });
+  });
+});
+
+describe('article titles', () => {
+  test('are marked as English on French pages and left plain on English ones', () => {
+    const articles = elements(sectionOf(frenchHome, 'about'), 'span').filter((span) => span.attributes.lang === 'en');
+    expect(articles.map((span) => text(span.inner))).toEqual(site.fr.writing.map((article) => article.title));
+    expect(elements(sectionOf(home, 'about'), 'span').filter((span) => span.attributes.lang !== undefined)).toHaveLength(0);
   });
 });

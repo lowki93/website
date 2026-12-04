@@ -1,4 +1,4 @@
-import type { Article, Content, Link, Photo, Project, QualityGroup } from './content.ts';
+import type { Article, Content, Lang, Link, Photo, Project, QualityGroup, Site } from './content.ts';
 
 export interface Page {
   // Path inside dist/, e.g. "index.html" or "projects/sorare/index.html".
@@ -17,13 +17,37 @@ const contentSecurityPolicy =
 
 export const projectFolder = (project: Pick<Project, 'slug'>) => `projects/${project.slug}/`;
 
+const otherLang = (lang: Lang): Lang => (lang === 'fr' ? 'en' : 'fr');
+
+// Folder of a language inside dist/ and the site URL: French at the root, English under en/.
+export const languageFolder = (lang: Lang) => (lang === 'fr' ? '' : 'en/');
+
+// Built path of a page: subpath is '' for the home page or a project folder such as "projects/sorare/".
+export const pagePath = (lang: Lang, subpath: string) => `${languageFolder(lang)}${subpath}index.html`;
+
+// Relative URL from one built page to another built file, so links work at any depth (ADR 0002).
+// A target named index.html is written as its folder: '' means the page itself or its own folder.
+export const relativePath = (fromPagePath: string, toPagePath: string) => {
+  const fromFolders = fromPagePath.split('/').slice(0, -1);
+  const toSegments = toPagePath.split('/');
+  const file = toSegments.pop() ?? '';
+  let shared = 0;
+  while (shared < fromFolders.length && shared < toSegments.length && fromFolders[shared] === toSegments[shared]) shared += 1;
+  const up = '../'.repeat(fromFolders.length - shared);
+  const down = toSegments.slice(shared).map((folder) => `${folder}/`).join('');
+  return `${up}${down}${file === 'index.html' ? '' : file}`;
+};
+
 interface Head {
   readonly title: string;
   readonly description: string;
   readonly type: 'website' | 'article';
-  // Relative path back to the site root: "" on the home page, "../../" on a project page.
-  readonly root: string;
+  readonly lang: Lang;
+  // Built path of this page, to compute the stylesheet path.
+  readonly path: string;
   readonly url?: string;
+  // hreflang alternates (absolute URLs); empty without a site URL.
+  readonly alternates: readonly (readonly [string, string])[];
   readonly data: unknown;
 }
 
@@ -44,13 +68,21 @@ const renderHead = (head: Head) => {
     ...(url === undefined ? [] : [`<meta property="og:url" content="${url}">`]),
     '<meta name="twitter:card" content="summary">',
     ...(url === undefined ? [] : [`<link rel="canonical" href="${url}">`]),
-    `<link rel="stylesheet" href="${head.root}styles.css">`,
+    ...head.alternates.map(([hreflang, href]) => `<link rel="alternate" hreflang="${hreflang}" href="${escapeHtml(href)}">`),
+    `<link rel="stylesheet" href="${relativePath(head.path, 'styles.css')}">`,
     jsonLd(head.data),
     '</head>',
   ].join('\n');
 };
 
-const pageUrl = (site: Content['site'], path: string) => (site.url === undefined ? undefined : new URL(path, site.url).href);
+const pageUrl = (site: Content['site'], lang: Lang, subpath: string) =>
+  site.url === undefined ? undefined : new URL(`${languageFolder(lang)}${subpath}`, site.url).href;
+
+const alternateLinks = (content: Content, subpath: string): Head['alternates'] => {
+  const french = pageUrl(content.site, 'fr', subpath);
+  const english = pageUrl(content.site, 'en', subpath);
+  return french === undefined || english === undefined ? [] : [['fr', french], ['en', english], ['x-default', french]];
+};
 
 const person = (content: Content) => ({
   '@type': 'Person',
@@ -72,7 +104,17 @@ const renderIntro = (hero: Content['hero']) => {
   return `<div class="intro" aria-hidden="true">${lines.join('')}<div class="bar"></div><div class="mono"><span>${escapeHtml(hero.name)}</span><span>${escapeHtml(hero.place)}</span></div></div>`;
 };
 
-const renderHeader = (content: Content, root: string) => {
+interface Place {
+  readonly lang: Lang;
+  // '' for the home page, "projects/<slug>/" for a project page.
+  readonly subpath: string;
+}
+
+const renderHeader = (site: Site, { lang, subpath }: Place) => {
+  const content = site[lang];
+  const twin = site[otherLang(lang)];
+  const from = pagePath(lang, subpath);
+  const root = relativePath(from, pagePath(lang, ''));
   const { hero, sections } = content;
   const links = [
     ['work', sections.work.nav],
@@ -81,11 +123,13 @@ const renderHeader = (content: Content, root: string) => {
   ].map(([id, label]) => `<a href="${root}#${id}">${escapeHtml(label ?? '')}</a>`);
   const brandLabel = escapeHtml(`${hero.name}, ${hero.brandHint}`);
   const brandHref = root === '' ? '#top' : root;
+  const switchHref = relativePath(from, pagePath(twin.language.code, subpath));
+  const switchLink = `<a class="lang mono" href="${switchHref}" hreflang="${twin.language.code}" lang="${twin.language.code}" aria-label="${escapeHtml(twin.language.name)}">${escapeHtml(twin.language.short)}</a>`;
   return [
     '<header class="top">',
     '<div class="w">',
     `<a class="mark" href="${brandHref}" aria-label="${brandLabel}"><b aria-hidden="true">${escapeHtml(hero.initials)}</b><span>${escapeHtml(hero.name)}</span></a>`,
-    `<nav aria-label="${escapeHtml(sections.nav.label)}" class="mono">${links.join('')}</nav>`,
+    `<div class="tr"><nav aria-label="${escapeHtml(sections.nav.label)}" class="mono">${links.join('')}</nav>${switchLink}</div>`,
     '</div>',
     '</header>',
   ].join('\n');
@@ -157,11 +201,15 @@ const renderEmphasis = (statement: string) =>
     .map((part, index) => (index % 2 === 1 ? `<em>${escapeHtml(part)}</em>` : escapeHtml(part)))
     .join('');
 
-const renderArticle = (article: Article, content: Content) =>
-  `<a href="${escapeHtml(article.href ?? content.profiles.medium)}" target="_blank" rel="noopener noreferrer"><span class="mono mut">${escapeHtml(content.sections.writing.source)} · ${escapeHtml(article.date)}</span>${escapeHtml(article.title)} ↗</a>`;
+// Article titles are English (D8): on a page in another language they are marked so they are read correctly.
+const renderArticleTitle = (article: Article, content: Content) =>
+  content.language.code === 'en' ? escapeHtml(article.title) : `<span lang="en">${escapeHtml(article.title)}</span>`;
 
-const renderPhoto = (photo: Photo) =>
-  `<figure class="pic"><img src="images/${escapeHtml(photo.src)}" alt="${escapeHtml(photo.alt)}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async"></figure>`;
+const renderArticle = (article: Article, content: Content) =>
+  `<a href="${escapeHtml(article.href ?? content.profiles.medium)}" target="_blank" rel="noopener noreferrer"><span class="mono mut">${escapeHtml(content.sections.writing.source)} · ${escapeHtml(article.date)}</span>${renderArticleTitle(article, content)} ↗</a>`;
+
+const renderPhoto = (photo: Photo, imagesRoot: string) =>
+  `<figure class="pic"><img src="${imagesRoot}images/${escapeHtml(photo.src)}" alt="${escapeHtml(photo.alt)}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async"></figure>`;
 
 const renderGroups = (groups: readonly QualityGroup[]) => {
   const filled = groups.filter((group) => group.items.length > 0);
@@ -173,7 +221,7 @@ const renderGroups = (groups: readonly QualityGroup[]) => {
   return `<div class="qs">${lists.join('')}</div>`;
 };
 
-const renderAbout = (content: Content) => {
+const renderAbout = (content: Content, root: string) => {
   const { about } = content;
   const career = about.career === undefined ? '' : renderLink(about.career, 'u mono');
   const reads = content.writing.length === 0 ? '' : `<div class="reads">${content.writing.map((article) => renderArticle(article, content)).join('')}</div>`;
@@ -181,7 +229,7 @@ const renderAbout = (content: Content) => {
     '<section id="about" class="sec w">',
     renderSectionHead(content.sections.about.title, content.hero.place),
     '<div class="ab rv">',
-    about.photo === undefined ? '' : renderPhoto(about.photo),
+    about.photo === undefined ? '' : renderPhoto(about.photo, root),
     '<div class="txt">',
     `<blockquote>${renderEmphasis(about.statement)}</blockquote>`,
     `<p>${escapeHtml(about.body)}</p>`,
@@ -232,26 +280,30 @@ const renderFooter = (footer: Content['footer']) =>
   `<footer class="foot w mono mut"><span>${escapeHtml(footer.left)}</span><span>${escapeHtml(footer.right)}</span></footer>`;
 
 const document = (head: Head, body: readonly string[]) =>
-  ['<!doctype html>', '<html lang="en">', renderHead(head), '<body>', '<div class="dj">', ...body, '</div>', '</body>', '</html>', ''].join('\n');
+  ['<!doctype html>', `<html lang="${head.lang}">`, renderHead(head), '<body>', '<div class="dj">', ...body, '</div>', '</body>', '</html>', ''].join('\n');
 
-export const render = (content: Content) => {
-  const url = pageUrl(content.site, '');
+export const render = (site: Site, lang: Lang) => {
+  const content = site[lang];
+  const place: Place = { lang, subpath: '' };
+  const url = pageUrl(content.site, lang, '');
   return document(
     {
       title: content.site.title,
       description: content.site.description,
       type: 'website',
-      root: '',
+      lang,
+      path: pagePath(lang, ''),
+      alternates: alternateLinks(content, ''),
       ...(url === undefined ? {} : { url }),
       data: { '@context': 'https://schema.org', '@type': 'ProfilePage', ...(url === undefined ? {} : { url }), mainEntity: person(content) },
     },
     [
       renderIntro(content.hero),
-      renderHeader(content, ''),
+      renderHeader(site, place),
       '<main id="top">',
       renderHero(content.hero),
       renderWork(content),
-      renderAbout(content),
+      renderAbout(content, ''),
       renderJudo(content.judo),
       renderContact(content),
       '</main>',
@@ -279,13 +331,16 @@ const renderFacts = (content: Content, project: Project) => {
   return `<dl class="mono">${facts.map(([term, value]) => `<dt class="mut">${escapeHtml(term)}</dt><dd>${value}</dd>`).join('')}</dl>`;
 };
 
-export const renderProject = (content: Content, index: number) => {
+export const renderProject = (site: Site, lang: Lang, index: number) => {
+  const content = site[lang];
   const project = content.projects[index];
   if (project === undefined) throw new RangeError(`No project at index ${index}`);
   const labels = content.sections.project;
-  const root = '../../';
+  const place: Place = { lang, subpath: projectFolder(project) };
+  const from = pagePath(lang, place.subpath);
+  const root = relativePath(from, pagePath(lang, ''));
   const next = content.projects[(index + 1) % content.projects.length];
-  const url = pageUrl(content.site, projectFolder(project));
+  const url = pageUrl(content.site, lang, place.subpath);
   const results = project.results === undefined || project.results.length === 0 ? [] : [`<h2>${escapeHtml(labels.results)}</h2>`, renderList(project.results)];
   const consulting = content.contact.consulting;
   const repository = project.links?.find((link) => link.href.startsWith(content.profiles.github));
@@ -294,7 +349,9 @@ export const renderProject = (content: Content, index: number) => {
       title: `${project.seo.title} — ${content.person.name}`,
       description: project.seo.description,
       type: 'article',
-      root,
+      lang,
+      path: from,
+      alternates: alternateLinks(content, place.subpath),
       ...(url === undefined ? {} : { url }),
       data: {
         '@context': 'https://schema.org',
@@ -309,7 +366,7 @@ export const renderProject = (content: Content, index: number) => {
       },
     },
     [
-      renderHeader(content, root),
+      renderHeader(site, place),
       '<main id="top">',
       '<section class="ph w">',
       `<a class="back mono mut" href="${root}#work">${escapeHtml(labels.back)}</a>`,
@@ -342,7 +399,9 @@ export const renderProject = (content: Content, index: number) => {
   );
 };
 
-export const pages = (content: Content): readonly Page[] => [
-  { path: 'index.html', html: render(content) },
-  ...content.projects.map((project, index) => ({ path: `${projectFolder(project)}index.html`, html: renderProject(content, index) })),
+const languagePages = (site: Site, lang: Lang): readonly Page[] => [
+  { path: pagePath(lang, ''), html: render(site, lang) },
+  ...site[lang].projects.map((project, index) => ({ path: pagePath(lang, projectFolder(project)), html: renderProject(site, lang, index) })),
 ];
+
+export const pages = (site: Site): readonly Page[] => [...languagePages(site, 'fr'), ...languagePages(site, 'en')];

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { content } from './content.ts';
+import { content, site } from './content.ts';
 import { llmsTxt, robotsTxt, sitePaths, sitemapXml } from './seo.ts';
 
 describe('robotsTxt', () => {
@@ -22,8 +22,8 @@ describe('sitemapXml', () => {
     );
   });
 
-  test('lists the home page and every project page of the site', () => {
-    const xml = sitemapXml('https://kevinbudain.fr/', sitePaths(content)) ?? '';
+  test('lists the 12 pages of both languages', () => {
+    const xml = sitemapXml('https://kevinbudain.fr/', sitePaths(site)) ?? '';
     expect([...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) => match[1])).toEqual([
       'https://kevinbudain.fr/',
       'https://kevinbudain.fr/projects/sorare/',
@@ -31,6 +31,12 @@ describe('sitemapXml', () => {
       'https://kevinbudain.fr/projects/async/',
       'https://kevinbudain.fr/projects/swift-routing/',
       'https://kevinbudain.fr/projects/harness/',
+      'https://kevinbudain.fr/en/',
+      'https://kevinbudain.fr/en/projects/sorare/',
+      'https://kevinbudain.fr/en/projects/aircall/',
+      'https://kevinbudain.fr/en/projects/async/',
+      'https://kevinbudain.fr/en/projects/swift-routing/',
+      'https://kevinbudain.fr/en/projects/harness/',
     ]);
   });
 
@@ -44,16 +50,27 @@ describe('sitemapXml', () => {
 });
 
 describe('llmsTxt', () => {
-  const llms = llmsTxt(content) ?? '';
+  const llms = llmsTxt(content, 'fr') ?? '';
 
   test('opens with the name and the site description', () => {
     expect(llms.startsWith(`# Kevin Budain\n\n> ${content.site.description}\n`)).toBe(true);
   });
 
-  test('links every project page with its description', () => {
+  test('links every English project page under /en/ with its description', () => {
     content.projects.forEach((project) =>
-      expect(llms).toContain(`- [${project.title}](https://kevinbudain.fr/projects/${project.slug}/): ${project.seo.description}`),
+      expect(llms).toContain(`- [${project.title}](https://kevinbudain.fr/en/projects/${project.slug}/): ${project.seo.description}`),
     );
+  });
+
+  test('French text links the root pages and points at the English llms.txt', () => {
+    const french = llmsTxt(site.fr, 'en') ?? '';
+    site.fr.projects.forEach((project) => expect(french).toContain(`(https://kevinbudain.fr/projects/${project.slug}/)`));
+    expect(french).not.toContain('/en/projects/');
+    expect(french).toContain('- [English version](https://kevinbudain.fr/en/llms.txt)');
+  });
+
+  test('English text points at the root French llms.txt', () => {
+    expect(llms).toContain(`- [${content.llms.otherLanguage}](https://kevinbudain.fr/llms.txt)`);
   });
 
   test('states the open roles, the consulting offers and the profiles', () => {
@@ -64,7 +81,7 @@ describe('llmsTxt', () => {
 
   test('section headings come from content', () => {
     const other = { ...content, llms: { ...content.llms, projects: 'Réalisations', contact: 'Me joindre' } };
-    const text = llmsTxt(other) ?? '';
+    const text = llmsTxt(other, 'fr') ?? '';
     expect(text).toContain('\n## Réalisations\n');
     expect(text).toContain('\n## Me joindre\n');
     expect(text).not.toContain('## Projects');
@@ -73,6 +90,6 @@ describe('llmsTxt', () => {
   });
 
   test('is not produced without a site URL', () => {
-    expect(llmsTxt({ ...content, site: { title: 'T', description: 'D' } })).toBeUndefined();
+    expect(llmsTxt({ ...content, site: { title: 'T', description: 'D' } }, 'fr')).toBeUndefined();
   });
 });

@@ -1,4 +1,7 @@
 import { english } from './content.en.ts';
+import { french } from './content.fr.ts';
+
+export type Lang = 'fr' | 'en';
 
 export interface Link {
   readonly label: string;
@@ -56,7 +59,7 @@ export interface Article {
 }
 
 export interface Language {
-  readonly code: 'fr' | 'en';
+  readonly code: Lang;
   // Label of the switch link pointing at this language, e.g. "EN".
   readonly short: string;
   // Accessible name of that link, e.g. "English version".
@@ -186,3 +189,8 @@ export const shared = {
 } as const satisfies Shared;
 
 export const content = english(shared);
+
+// Both languages, keyed by code: the seam of render, pages and the SEO files.
+export type Site = Readonly<Record<Lang, Content>>;
+
+export const site = { fr: french(shared), en: content } satisfies Site;
