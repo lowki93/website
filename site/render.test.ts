@@ -792,6 +792,14 @@ describe('article titles', () => {
   });
 });
 
+describe('project rows on touch screens', () => {
+  test('do not sweep a colour fill while scrolling', () => {
+    const css = readFileSync(join(import.meta.dir, 'styles.css'), 'utf8');
+    expect(css).not.toContain('fillrow');
+    expect(css).not.toContain('@media (hover:none)');
+  });
+});
+
 describe('project title transition', () => {
   const transitionClasses = (html: string) => [...html.matchAll(/class="([^"]*)"/g)].flatMap((match) => (match[1] ?? '').split(/\s+/)).filter((name) => name.startsWith('vt-'));
   const slugs = content.projects.map((project) => project.slug);

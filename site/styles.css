@@ -174,16 +174,6 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 .ph{padding-top:24px}.ph h1{font-size:48px}.lead{font-size:21px}
 .cta h2{font-size:36px}.next b{font-size:26px}
 }
-@media (hover:none){
-@supports (animation-timeline: view()){
-.pj.rv{view-timeline-name:--row;animation:rv linear both,fillrow linear both;animation-timeline:view(),view();animation-range:entry 5% cover 30%,cover 30% cover 70%}
-@keyframes fillrow{0%,100%{background-size:0% 100%;color:#ede6da}40%,60%{background-size:100% 100%;color:#141210}}
-.pj .n{animation:nrow linear both;animation-timeline:--row;animation-range:cover 30% cover 70%}
-@keyframes nrow{0%,100%{color:#ffb340}40%,60%{color:#141210}}
-.pj .mut{animation:mrow linear both;animation-timeline:--row;animation-range:cover 30% cover 70%}
-@keyframes mrow{0%,100%{color:#a39b8f}40%,60%{color:#3a2a20}}
-}
-}
 @view-transition{navigation:auto}
 .top{view-transition-name:top}.intro{view-transition-name:intro}
 ::view-transition-new(intro){animation:none}
