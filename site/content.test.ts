@@ -124,7 +124,7 @@ describe('French copy', () => {
     expect(sorare?.did).toEqual([
       'J’ai migré l’app vers Swift 6 et Swift Concurrency.',
       'J’ai mutualisé le code : une seule base de code pour les trois sports.',
-      'J’ai refondu la navigation, ce qui a donné naissance à swift-routing.',
+      'L’architecture empêchait le produit de naviguer comme il le voulait\u00a0: j’ai repris la navigation de zéro, ce qui a donné swift-routing.',
       'J’ai migré l’architecture vers le DDD (Domain-Driven Design).',
     ]);
   });
