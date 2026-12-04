@@ -48,7 +48,7 @@ Then open http://localhost:4173/ (French) or http://localhost:4173/en/ (English)
 
 Or run the scripts directly: `bun run dev`, `bun run build`, `bun run test`, `bun run typecheck`, `bun run verify` (the same gate as `make verify`, without the frozen install).
 
-To check the page on a phone on the same Wi-Fi, run `make build`, then serve `dist/` on your network address, for example with `bunx serve dist` (it fetches the latest `serve` from npm). Touch effects (project rows filling as they scroll past) need a touch screen, or touch emulation in your browser's devtools, and a browser with scroll-driven animations (Chrome, Edge, Safari 26+).
+To check the page on a phone on the same Wi-Fi, run `make build`, then serve `dist/` on your network address, for example with `bunx serve dist` (it fetches the latest `serve` from npm). Scroll-driven reveals need a browser that supports them (Chrome, Edge, Safari 26+). The title morph between the project list and a project page needs cross-document view transitions (Chrome, Edge, Safari 18.2+).
 
 ## Edit the content
 
@@ -80,7 +80,7 @@ To show measured outcomes on a project page, add them to that project's `results
 ## Design and accessibility
 
 - **Style "Dojo":** warm charcoal `#141210`, cream text `#EDE6DA`, one accent, light amber `#FFB340`. Display type Bricolage Grotesque, text Instrument Sans, labels IBM Plex Mono.
-- **Motion is CSS only:** intro curtain on the home page, line reveals, scroll-driven reveals (Chrome, Edge, Safari 26+), and project rows that fill on hover or keyboard focus, or while crossing the screen on touch.
+- **Motion is CSS only:** intro curtain on the home page, line reveals, scroll-driven reveals (Chrome, Edge, Safari 26+), project rows that fill on hover or keyboard focus, and a title morph between the project list and each project page (cross-document view transitions).
 - **Reduced motion:** with `prefers-reduced-motion: reduce` there is no intro and no animation; all content stays visible.
 - **Readable by everyone:** every text pair is at least 4.5:1, or 3:1 for display text of 24 px and more (checked by `site/palette.test.ts`), meaning never relies on colour alone, and links in content carry an arrow or underline.
 - **Works without JavaScript** and down to 390 px wide phones.
