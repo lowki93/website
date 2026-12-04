@@ -77,7 +77,7 @@ All content (projects and their pages, articles, links, about, contact), in both
 
 - Home title "Kevin Budain — iOS Tech Lead & Product Builder"; each project page has its own title, description and canonical URL, in the page language. Each page sets `<html lang>`, its own canonical URL and `hreflang` alternates `fr`, `en` and `x-default` (French).
 - Structured data (JSON-LD): a `ProfilePage` about Kevin as a `Person` on the home page; a `CreativeWork` (or `SoftwareSourceCode` with its repository) by Kevin on each project page.
-- `sitemap.xml` lists every page in both languages; `robots.txt` points at it; `llms.txt` is one root file in English that summarises Kevin, his projects and how to reach him for AI assistants, and lists both language versions.
+- `sitemap.xml` lists every page in both languages; `robots.txt` points at it; each language has an `llms.txt` that summarises Kevin, his projects and how to reach him for AI assistants: `/llms.txt` in French, `/en/llms.txt` in English, each linking to the other.
 
 ## Out of scope
 

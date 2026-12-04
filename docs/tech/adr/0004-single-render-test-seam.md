@@ -9,7 +9,7 @@ The build is a pure `render(content)` function (see [0001](0001-static-site-gene
 
 ## Decision
 
-One test seam: the rendered HTML of `render(content)`, `renderProject(content, index)` and `pages(content)`, tested with `bun test` (structure, section order, single h1, external links new tab with `noopener`, no bracketed placeholders, missing facts hidden, title/description/social tags), plus a palette contrast test (>= 4.5:1). Added to `.agentic.json` verify. Motion, mobile and reduced motion are checked by eye in a browser.
+One test seam: the rendered HTML of `render(site, lang)`, `renderProject(site, lang, index)` and `pages(site)` (`site` holds the French and English `Content`, see [0005](0005-french-root-english-under-en.md)), tested with `bun test` (structure, section order, single h1, external links new tab with `noopener`, no bracketed placeholders, missing facts hidden, title/description/social tags), plus a palette contrast test (>= 4.5:1). Added to `.agentic.json` verify. Motion, mobile and reduced motion are checked by eye in a browser.
 
 ## Consequences
 
@@ -23,3 +23,4 @@ One test seam: the rendered HTML of `render(content)`, `renderProject(content, i
 |---|---|---|
 | 2026-12-03 | Accepted | Created from decision D33 |
 | 2026-12-03 | Accepted | Project pages tested at `renderProject()` |
+| 2026-12-04 | Accepted | Seam takes the language: `render(site, lang)`, `renderProject(site, lang, index)`, `pages(site)`; a parity test checks French and English hold the same structure (D16, D18) |

@@ -12,7 +12,7 @@ The site launched English only (product doc, "English only"). Kevin is based in 
 - **URLs:** French at the root (`/`, `/projects/<slug>/`), English under `/en/` (`/en/`, `/en/projects/<slug>/`). Full parity: every page exists in both languages, with identical slugs (not translated).
 - **Language switch:** a plain link in the header of every page, no JavaScript, leading to the same page in the other language (home to home, project to the same project).
 - **One language per page:** every visible text, accessibility label and date is in the page language. Exceptions: proper names, article titles (the Medium articles stay English, marked `lang="en"`) and job and role names, which stay English on every page.
-- **Search engines:** each page sets `<html lang>`, its own canonical URL and `hreflang` alternates `fr`, `en` and `x-default` (pointing to French). `sitemap.xml` lists every page in both languages. `llms.txt` stays one root file in English listing both versions.
+- **Search engines:** each page sets `<html lang>`, its own canonical URL and `hreflang` alternates `fr`, `en` and `x-default` (pointing to French). `sitemap.xml` lists every page in both languages. Each language has its own `llms.txt`: `/llms.txt` in French for the French pages, `/en/llms.txt` in English for the English pages, each linking to the other (D20).
 - **Accepted limits:** no redirect by browser language (`/` always serves French), and no redirect of the old English URLs (`/` and `/projects/<slug>/` now serve French).
 
 This supersedes the earlier "English only" choice. How content is split per language is a plan-step decision, not recorded here.
@@ -39,3 +39,4 @@ French first matches the domain and the main audience. A full English twin avoid
 | Date | Change |
 |---|---|
 | 2026-12-04 | Created; supersedes the "English only" choice of the portfolio website |
+| 2026-12-04 | One `llms.txt` per language (D20 supersedes the single English file of D10); content split per language file (D15) |
