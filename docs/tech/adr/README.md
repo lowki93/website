@@ -6,3 +6,4 @@
 | [0002](0002-github-pages-hosting.md) | GitHub Pages hosting, relative asset paths |
 | [0003](0003-self-hosted-fonts.md) | Self-hosted woff2 fonts, no third-party request |
 | [0004](0004-single-render-test-seam.md) | Tests assert on `render()` output |
+| [0005](0005-french-root-english-under-en.md) | French at the root, English under `/en/`, full parity, no redirects |

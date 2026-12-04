@@ -20,9 +20,9 @@ A visitor always has a next step: home → project row → project page → "Hir
 
 ## Pages
 
-English only, animated. Fixed top bar jumping to Work, About, Contact (from a project page, to those sections of the home page).
+Bilingual and animated: French at the root, English under `/en/`, every page in both languages with the same slugs. Each page is in one language end to end (dates and accessibility labels included); proper names, article titles (the Medium articles stay in English) and job and role names (e.g. "Product builder", "iOS engineer") stay English everywhere. Fixed top bar jumping to Work, About, Contact (from a project page, to those sections of the home page), followed by a language switch: a plain "EN" (on French pages) or "FR" (on English pages) link to the same page in the other language.
 
-### Home (`/`)
+### Home (`/` in French, `/en/` in English)
 
 Short enough to read in under three screens on a desktop and four on a phone.
 
@@ -35,7 +35,7 @@ Short enough to read in under three screens on a desktop and four on a phone.
 | 5 | Contact | "Hiring a product builder? Let's talk" (LinkedIn); LinkedIn, GitHub and Medium; beside it "Also available: short iOS consulting" with three offers |
 | 6 | Footer | |
 
-### Project page (`/projects/<slug>/`)
+### Project page (`/projects/<slug>/` in French, `/en/projects/<slug>/` in English)
 
 One per project, same layout: back link, number and meta line, title (h1), lead; **The challenge**, **What I did**, **Results** (only when measured results are given); facts (context, years, keywords, links, related project); a call to action band (hiring, then consulting); link to the next project.
 
@@ -71,18 +71,19 @@ Dojo: warm charcoal, cream text, light amber accent, heavy grotesque display typ
 
 ## Content management
 
-All content (projects and their pages, articles, links, about, contact) lives in one easy-to-edit source. A missing fact is hidden, never shown as a placeholder: no email, hide it; no results, hide the Results block; no article URL, link to the Medium profile; contact falls back to LinkedIn.
+All content (projects and their pages, articles, links, about, contact), in both languages, lives in one easy-to-edit source. A missing fact is hidden, never shown as a placeholder: no email, hide it; no results, hide the Results block; no article URL, link to the Medium profile; contact falls back to LinkedIn.
 
 ## SEO and GEO
 
-- Home title "Kevin Budain — iOS Tech Lead & Product Builder"; each project page has its own title, description and canonical URL.
+- Home title "Kevin Budain — iOS Tech Lead & Product Builder"; each project page has its own title, description and canonical URL, in the page language. Each page sets `<html lang>`, its own canonical URL and `hreflang` alternates `fr`, `en` and `x-default` (French).
 - Structured data (JSON-LD): a `ProfilePage` about Kevin as a `Person` on the home page; a `CreativeWork` (or `SoftwareSourceCode` with its repository) by Kevin on each project page.
-- `sitemap.xml` lists every page; `robots.txt` points at it; `llms.txt` summarises Kevin, his projects and how to reach him for AI assistants.
+- `sitemap.xml` lists every page in both languages; `robots.txt` points at it; `llms.txt` is one root file in English that summarises Kevin, his projects and how to reach him for AI assistants, and lists both language versions.
 
 ## Out of scope
 
 - Blog or CMS, contact form or backend, analytics or tracking.
-- French version or language switch.
+- Browser-language detection or redirecting `/` to `/en/` (revisit if international visitors leave from the French home); redirecting the old English URLs.
+- Translating the Medium articles or project slugs; any language other than French and English; remembering the visitor's language choice.
 - Employer timeline, career statistics, downloadable CV.
 - App screenshots or project images. The only photo is Kevin's own, optional, in About.
 - The other visual directions (A v1, A1 Keynote, A3 Instruments, B Xcode).
