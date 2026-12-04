@@ -807,9 +807,14 @@ describe('project title transition', () => {
     expect(new Set(classes).size).toBe(classes.length);
   });
 
-  test('project page h1 carries its vt class and nothing else does yet', () => {
-    expect(elements(sorare, 'h1')[0]?.attributes.class).toBe(`vt-${content.projects[0]?.slug}`);
-    expect(transitionClasses(sorare)).toEqual([`vt-${content.projects[0]?.slug}`]);
+  test('project page carries vt classes only on its own h1 and the next project title', () => {
+    const own = content.projects[0]?.slug;
+    const next = content.projects[1]?.slug;
+    expect(elements(sorare, 'h1')[0]?.attributes.class).toBe(`vt-${own}`);
+    const link = elements(sorare, 'a').find((anchor) => anchor.attributes.class?.startsWith('next'));
+    expect(elements(link?.inner ?? '', 'span').find((span) => span.attributes.class === `vt-${next}`)?.inner).toBe(content.projects[1]?.title);
+    expect(transitionClasses(sorare)).toEqual([`vt-${own}`, `vt-${next}`]);
+    expect(new Set(transitionClasses(sorare)).size).toBe(2);
   });
 
   test('transitionStyles holds one view-transition-name rule per slug', () => {

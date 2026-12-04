@@ -396,7 +396,7 @@ export const renderProject = (site: Site, lang: Lang, index: number) => {
       '</section>',
       next === undefined || next.slug === project.slug
         ? ''
-        : `<a class="next w" href="../${escapeHtml(next.slug)}/"><span class="mono mut">${escapeHtml(labels.next)}</span><b>${escapeHtml(next.title)} →</b></a>`,
+        : `<a class="next w" href="../${escapeHtml(next.slug)}/"><span class="mono mut">${escapeHtml(labels.next)}</span><b><span class="vt-${escapeHtml(next.slug)}">${escapeHtml(next.title)}</span> →</b></a>`,
       '</main>',
       renderFooter(content.footer),
     ],
