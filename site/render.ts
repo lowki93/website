@@ -21,9 +21,12 @@ const otherLang = (lang: Lang): Lang => (lang === 'fr' ? 'en' : 'fr');
 
 // One rule per slug: the CSP forbids style attributes, so each title gets its view-transition-name from the stylesheet.
 // A row title and a page title (vt-) always carry it. The Next project title (vn-) carries it only while that link is
-// being followed (hovered, focused or pressed), so opening a project from the list doesn't also fly its next title.
+// being followed (hovered, keyboard-focused or pressed), so opening a project from the list doesn't also fly its next title.
 export const transitionStyles = (slugs: readonly string[]) =>
-  slugs.map((slug) => `.vt-${slug},.next:is(:hover,:focus,:active) .vn-${slug}{view-transition-name:pj-${slug}}\n`).join('');
+  slugs.map((slug) => `.vt-${slug},.next:is(:hover,:focus-visible,:active) .vn-${slug}{view-transition-name:pj-${slug}}\n`).join('');
+
+// The stylesheet as served: the source plus the generated view-transition-name rules.
+export const servedStylesheet = (source: string, slugs: readonly string[]) => `${source}\n${transitionStyles(slugs)}`;
 
 // Folder of a language inside dist/ and the site URL: French at the root, English under en/.
 export const languageFolder = (lang: Lang) => (lang === 'fr' ? '' : 'en/');

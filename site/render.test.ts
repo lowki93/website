@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { content, site } from './content.ts';
 import type { Content, Lang } from './content.ts';
-import { pages, relativePath, render, renderProject, transitionStyles } from './render.ts';
+import { pages, relativePath, render, renderProject, servedStylesheet, transitionStyles } from './render.ts';
 
 interface Element {
   readonly tag: string;
@@ -818,19 +818,33 @@ describe('project title transition', () => {
 
   test('transitionStyles holds one view-transition-name rule per slug', () => {
     expect(transitionStyles(['sorare', 'swift-routing'])).toBe(
-      '.vt-sorare,.next:is(:hover,:focus,:active) .vn-sorare{view-transition-name:pj-sorare}\n' +
-        '.vt-swift-routing,.next:is(:hover,:focus,:active) .vn-swift-routing{view-transition-name:pj-swift-routing}\n',
+      '.vt-sorare,.next:is(:hover,:focus-visible,:active) .vn-sorare{view-transition-name:pj-sorare}\n' +
+        '.vt-swift-routing,.next:is(:hover,:focus-visible,:active) .vn-swift-routing{view-transition-name:pj-swift-routing}\n',
     );
     expect(transitionStyles([])).toBe('');
   });
 
-  test('stylesheet opts in to view transitions and turns them off under reduced motion', () => {
-    expect(css).toContain('@view-transition{navigation:auto}');
-    const reduced = css.match(/@media \(prefers-reduced-motion:reduce\)\{([\s\S]*?)\n\}/)?.[1] ?? '';
+  test('served stylesheet is the source plus one view-transition-name rule per project, with the opt-in and reduced-motion off switch', () => {
+    const served = servedStylesheet(css, slugs);
+    expect(served).toContain('@view-transition{navigation:auto}');
+    const reduced = served.match(/@media \(prefers-reduced-motion:reduce\)\{([\s\S]*?)\n\}/)?.[1] ?? '';
     expect(reduced).toContain('@view-transition{navigation:none}');
+    expect(served.startsWith(css)).toBe(true);
+    for (const slug of slugs) expect(served.split(`view-transition-name:pj-${slug}}`).length - 1).toBe(1);
+    expect(served.match(/view-transition-name:pj-/g)?.length).toBe(slugs.length);
   });
 
-  test('the next project title morphs as one box, so a wrapped title cannot skip the transition', () => {
-    expect(css).toMatch(/\.next b span\{[^}]*display:inline-block/);
+  test('the next project title and its arrow share a flex row, so the arrow stays on the last line of a wrapped title', () => {
+    expect(css).toMatch(/\.next b\{[^}]*display:flex;align-items:flex-end;justify-content:flex-end;gap:\.25em/);
+  });
+
+  test('leaving a project page for a home section other than the list does not morph the title', () => {
+    expect(css).toContain(
+      'body:has(a[href^="../../#"]:not([href$="#work"]):is(:hover,:focus-visible,:active)) .ph h1{view-transition-name:none}',
+    );
+    const links = elements(sorare, 'a').map((anchor) => anchor.attributes.href ?? '');
+    const homeLinks = links.filter((href) => href.startsWith('../../#'));
+    expect(homeLinks.filter((href) => !href.endsWith('#work')).length).toBeGreaterThan(0);
+    expect(homeLinks.filter((href) => href.endsWith('#work')).length).toBeGreaterThan(0);
   });
 });

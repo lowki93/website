@@ -143,7 +143,7 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 .cta .sm p{margin:0 0 8px}
 .cta .u{border-color:#141210}
 .next{display:flex;justify-content:space-between;align-items:center;gap:24px;padding-top:40px;padding-bottom:40px;text-decoration:none}
-.next b{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:40px;letter-spacing:-.035em;text-align:right}
+.next b{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:40px;letter-spacing:-.035em;text-align:right;display:flex;align-items:flex-end;justify-content:flex-end;gap:.25em}
 .next:hover b{color:#ffb340}
 
 .foot{display:flex;justify-content:space-between;padding-top:24px;padding-bottom:40px;border-top:1px solid #2b2723}
@@ -185,8 +185,8 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 }
 }
 @view-transition{navigation:auto}
-.next b span{display:inline-block}
 ::view-transition-group(*){animation-duration:.5s;animation-timing-function:cubic-bezier(.6,0,.2,1)}
+body:has(a[href^="../../#"]:not([href$="#work"]):is(:hover,:focus-visible,:active)) .ph h1{view-transition-name:none}
 @media (prefers-reduced-motion:reduce){
 @view-transition{navigation:none}
 html{scroll-behavior:auto}
