@@ -803,6 +803,13 @@ describe('project rows on touch screens', () => {
     const css = readFileSync(join(import.meta.dir, 'styles.css'), 'utf8');
     expect(css).toMatch(/(^|\n)a\{[^}]*-webkit-tap-highlight-color:transparent/);
   });
+
+  test('fill a pressed row amber at once, like hover', () => {
+    const css = readFileSync(join(import.meta.dir, 'styles.css'), 'utf8');
+    expect(css).toContain('.pj:hover,.pj:focus-visible,.pj:active{background-size:100% 100%;color:#141210}');
+    expect(css).toContain('.pj:active,.pj:active .n{transition:none}');
+    expect(css).toContain('.next:is(:hover,:active) b{color:#ffb340}');
+  });
 });
 
 describe('project title transition', () => {
