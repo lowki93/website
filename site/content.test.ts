@@ -98,6 +98,27 @@ describe('French copy', () => {
     expect(fr.judo.text.endsWith('on se relève, on corrige le tir.')).toBe(true);
   });
 
+  test('presents the home page as iOS and backend, not iOS only', () => {
+    expect(fr.site.title).toBe('Kevin Budain — Product Builder iOS & backend');
+    expect(fr.site.description).toContain('backends en Node.js et TypeScript');
+    expect(fr.person.knowsAbout).toContain('Backend Node.js');
+    expect(fr.hero.subline).toContain('le backend qui la fait tourner');
+    expect(fr.sections.work.title).toBe('Ce que j’ai construit');
+    const labels = fr.about.groups.flatMap((group) => group.items.map((item) => item.label));
+    expect(labels).toContain('Backend');
+    expect(labels).not.toContain('Full stack');
+    expect(fr.contact.consulting?.title).toBe('Missions courtes de conseil, iOS et backend');
+    expect(fr.contact.consulting?.offers).toContain('Lancer un MVP, de l’app au backend');
+  });
+
+  test('describes each product first, and what I brought on its page', () => {
+    expect(fr.sections.project.did).toBe('Ce que j’ai apporté');
+    const titles = Object.fromEntries(fr.projects.map((project) => [project.slug, project.title]));
+    expect(titles[shared.slugs.sorare]).toBe('Le fantasy sport avec des cartes officielles');
+    expect(titles[shared.slugs.aircall]).toBe('La téléphonie d’entreprise dans le cloud');
+    expect(titles[shared.slugs.async]).toBe('Échanger par la voix, à son rythme');
+  });
+
   test('puts a non-breaking space before French double punctuation', () => {
     for (const [path, text] of strings(fr)) {
       expect(text, path).not.toMatch(/\S [:;?!»]/);

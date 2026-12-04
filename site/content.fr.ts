@@ -3,15 +3,15 @@ import type { Content, Shared } from './content.ts';
 export const french = ({ siteUrl, name, initials, profiles, slugs, repositories }: Shared) => ({
   language: { code: 'fr', short: 'FR', name: 'Version française' },
   site: {
-    title: 'Kevin Budain — iOS Tech Lead & Product Builder',
+    title: 'Kevin Budain — Product Builder iOS & backend',
     description:
-      'Kevin Budain est iOS Tech Lead et Product Builder à Paris, ouvert aux postes de lead et de Product Builder : SwiftUI, Swift 6, architecture et full stack.',
+      'Kevin Budain, Product Builder à Paris : apps iOS en SwiftUI et backends en Node.js et TypeScript, de l’idée à la production. Ouvert aux postes de lead et de Product Builder.',
     url: siteUrl,
   },
   person: {
     name,
     jobTitle: 'iOS Tech Lead',
-    knowsAbout: ['iOS', 'Swift', 'SwiftUI', 'Swift 6', 'Architecture mobile', 'Full stack'],
+    knowsAbout: ['iOS', 'Swift', 'SwiftUI', 'Swift 6', 'Architecture mobile', 'Backend Node.js'],
   },
   hero: {
     name,
@@ -21,20 +21,20 @@ export const french = ({ siteUrl, name, initials, profiles, slugs, repositories 
     status: 'Ouvert aux postes de lead & Product Builder',
     heading: 'Product builder.',
     subline:
-      'iOS Tech Lead à Paris. Je transforme des idées en produits mobiles que les gens utilisent : SwiftUI, architecture, et maintenant le full stack.',
+      'Tech Lead à Paris. Je construis des produits de bout en bout : l’app iOS que les gens ont en main, et le backend qui la fait tourner.',
     primary: { label: 'Vous recrutez ? Parlons-en', href: '#contact' },
     secondary: { label: 'Voir mes projets ↓', href: '#work' },
   },
   sections: {
     nav: { label: 'Principale' },
-    work: { title: 'Projets choisis', nav: 'Projets', count: '{count} projets' },
+    work: { title: 'Ce que j’ai construit', nav: 'Projets', count: '{count} projets' },
     about: { title: 'À propos', nav: 'À propos' },
     writing: { source: 'Medium · en anglais' },
     contact: { nav: 'Contact', fallbackCtaLabel: 'Parlons-en sur LinkedIn →' },
     project: {
       back: '← Tous les projets',
       challenge: 'Le défi',
-      did: 'Ce que j’ai fait',
+      did: 'Ce que j’ai apporté',
       results: 'Résultats',
       context: 'Contexte',
       years: 'Années',
@@ -49,12 +49,12 @@ export const french = ({ siteUrl, name, initials, profiles, slugs, repositories 
   projects: [
     {
       slug: slugs.sorare,
-      title: 'Du fantasy sport avec des cartes qui vous appartiennent',
+      title: 'Le fantasy sport avec des cartes officielles',
       kind: 'Produit',
       context: 'chez Sorare',
       years: '2024 — 26',
-      summary: 'Une seule base de code iOS pour le football, la NBA et la MLB, passée à Swift 6.',
-      lead: 'L’app iOS de Sorare, où des millions de fans collectionnent, échangent et alignent des cartes de joueurs numériques pour le football, la NBA et la MLB.',
+      summary: 'Collectionnez, jouez et gagnez avec des cartes numériques officielles des meilleurs joueurs de football, de NBA et de MLB.',
+      lead: 'Sorare permet à des millions de fans de collectionner des cartes officielles de joueurs, de composer leurs équipes et de gagner selon les performances réelles des joueurs, en football, en NBA et en MLB.',
       challenge:
         'Le football, la NBA et la MLB ont chacun leur jeu, leurs cartes et leurs règles, et tout vit dans une seule app iOS utilisée par des millions de fans.',
       did: [
@@ -72,14 +72,14 @@ export const french = ({ siteUrl, name, initials, profiles, slugs, repositories 
     },
     {
       slug: slugs.aircall,
-      title: 'Un téléphone dans la poche',
+      title: 'La téléphonie d’entreprise dans le cloud',
       kind: 'De zéro',
       context: 'chez Aircall',
       years: '2015 — 22',
-      summary: 'L’app iOS dès son premier commit, pendant que l’entreprise passait de 3 à 650 personnes.',
-      lead: 'L’app iOS d’Aircall dès son premier commit : une app d’appels construite de zéro, puis développée avec l’entreprise.',
+      summary: 'Le système téléphonique sur IP des équipes support et ventes, connecté à plus de 250 outils comme Salesforce ou HubSpot.',
+      lead: 'Aircall remplace le standard téléphonique des entreprises : leurs équipes appellent via le cloud, et chaque conversation remonte dans leurs outils.',
       challenge:
-        'Livrer une app d’appels sur iOS en partant de zéro, puis la faire avancer pendant que l’entreprise passait de 3 à 650 personnes.',
+        'Donner aux équipes une app iOS pour passer et recevoir leurs appels pro, partie de zéro, puis la faire grandir avec l’entreprise, de 3 à 650 personnes.',
       did: [
         'J’ai construit un SDK d’appels au-dessus de PJSIP.',
         'J’ai mis l’app en ligne en trois mois.',
@@ -87,18 +87,18 @@ export const french = ({ siteUrl, name, initials, profiles, slugs, repositories 
       ],
       tags: ['VoIP', 'SwiftUI', 'Combine'],
       seo: {
-        title: 'Aircall iOS : une app d’appels dès le premier commit',
+        title: 'Aircall iOS : la téléphonie cloud dans la poche, dès le premier commit',
         description:
-          'Comment Kevin Budain a construit l’app iOS d’Aircall dès son premier commit : un SDK d’appels au-dessus de PJSIP, en ligne en trois mois, reconstruite en SwiftUI pendant que l’entreprise passait de 3 à 650 personnes.',
+          'Comment Kevin Budain a construit l’app iOS d’Aircall, la téléphonie d’entreprise dans le cloud, dès son premier commit : un SDK d’appels au-dessus de PJSIP, en ligne en trois mois, reconstruite en SwiftUI pendant que l’entreprise passait de 3 à 650 personnes.',
       },
     },
     {
       slug: slugs.async,
-      title: 'La voix, comme il faut',
+      title: 'Échanger par la voix, à son rythme',
       kind: 'De zéro',
       context: 'chez Async',
       years: '2022 — 23',
-      summary: 'Une app de messagerie vocale, sur iOS et sur le backend Node.js qui la porte.',
+      summary: 'Une messagerie vocale asynchrone : on s’envoie des messages audio au lieu d’enchaîner les appels.',
       lead: 'Une app de messagerie où la voix passe en premier, construite de zéro en SwiftUI, avec son propre enregistreur et son propre lecteur, et le backend Node.js qui la porte.',
       challenge:
         'Construire une app de messagerie où la voix passe en premier, d’un projet vide à un produit fonctionnel, sur le téléphone comme sur le serveur.',
@@ -109,7 +109,7 @@ export const french = ({ siteUrl, name, initials, profiles, slugs, repositories 
       ],
       tags: ['SwiftUI', 'Audio', 'Node.js'],
       seo: {
-        title: 'Async : une app de messagerie vocale en SwiftUI',
+        title: 'Async : une messagerie vocale asynchrone en SwiftUI',
         description:
           'Comment Kevin Budain a construit Async, une app de messagerie où la voix passe en premier, de zéro en SwiftUI avec son propre enregistreur et lecteur, ainsi que son backend Node.js.',
       },
@@ -174,7 +174,7 @@ export const french = ({ siteUrl, name, initials, profiles, slugs, repositories 
           { label: 'iOS', text: 'Swift 6, SwiftUI, Swift Concurrency, Combine.' },
           { label: 'Architecture', text: 'Le produit guide l’architecture, pas l’inverse : je commence simple et je fais évoluer le code quand le besoin se présente.' },
           { label: 'De l’idée à la prod', text: 'Je construis l’app de bout en bout, de la première maquette à la mise en ligne.' },
-          { label: 'Full stack', text: 'Node.js, TypeScript, monorepos et workflows d’agents IA.' },
+          { label: 'Backend', text: 'Des API en Node.js et TypeScript, conçues avec l’app qui les consomme.' },
         ],
       },
     ],
@@ -198,8 +198,8 @@ export const french = ({ siteUrl, name, initials, profiles, slugs, repositories 
     ],
     consulting: {
       eyebrow: 'Aussi disponible',
-      title: 'Missions courtes de conseil iOS',
-      offers: ['Audit d’architecture', 'Migration vers Swift 6 & SwiftUI', 'Navigation avec swift-routing'],
+      title: 'Missions courtes de conseil, iOS et backend',
+      offers: ['Audit d’architecture, de l’app à l’API', 'Migration vers Swift 6 & SwiftUI', 'Lancer un MVP, de l’app au backend'],
       cta: { label: 'Me parler de conseil →', href: profiles.linkedin },
     },
   },
