@@ -298,7 +298,7 @@ export const content = {
         items: [
           { label: 'iOS', text: 'Swift 6, SwiftUI, Swift Concurrency, Combine.' },
           { label: 'Architecture', text: 'Modular apps, one codebase for many products, type-safe navigation.' },
-          { label: 'From zero', text: 'First commit to a live app: VoIP over PJSIP, audio recording and playback.' },
+          { label: 'From zero', text: 'I build apps from nothing to production.' },
           { label: 'Full stack', text: 'Node.js, TypeScript, monorepos and AI-agent workflows.' },
         ],
       },
