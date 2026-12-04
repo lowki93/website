@@ -102,19 +102,19 @@ export const french = ({ siteUrl, name, initials, profiles, slugs, repositories 
       context: 'chez Async',
       years: '2022 — 23',
       summary: 'Une messagerie vocale asynchrone : on s’envoie des messages audio au lieu d’enchaîner les appels.',
-      lead: 'Une app de messagerie où la voix passe en premier, construite de zéro en SwiftUI, avec son propre enregistreur et son propre lecteur, et le backend Node.js qui la porte.',
+      lead: 'Une messagerie où l’on échange par la voix : chacun enregistre ses messages et les écoute quand il veut, sans avoir à se caler sur un appel.',
       challenge:
-        'Construire une app de messagerie où la voix passe en premier, d’un projet vide à un produit fonctionnel, sur le téléphone comme sur le serveur.',
+        'Lancer une messagerie vocale en partant de zéro, de l’app iOS jusqu’au serveur.',
       did: [
-        'J’ai construit l’app iOS de zéro en SwiftUI.',
-        'J’ai écrit son propre enregistreur et lecteur audio.',
-        'J’ai construit le backend Node.js qui la porte.',
+        'J’ai construit l’app iOS de zéro.',
+        'J’ai créé l’enregistreur et le lecteur audio.',
+        'J’ai contribué au backend : système de paiement, envoi de fichiers, optimisation des requêtes et architecture.',
       ],
       tags: ['SwiftUI', 'Audio', 'Node.js'],
       seo: {
         title: 'Async : une messagerie vocale asynchrone en SwiftUI',
         description:
-          'Comment Kevin Budain a construit Async, une app de messagerie où la voix passe en premier, de zéro en SwiftUI avec son propre enregistreur et lecteur, ainsi que son backend Node.js.',
+          'Comment Kevin Budain a construit Async, une messagerie vocale asynchrone : l’app iOS de zéro en SwiftUI, l’enregistreur et le lecteur audio, et des contributions au backend Node.js (paiement, envoi de fichiers, requêtes, architecture).',
       },
     },
     {

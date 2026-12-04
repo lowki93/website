@@ -143,6 +143,17 @@ describe('French copy', () => {
     expect(aircall?.seo.description).not.toContain('PJSIP');
   });
 
+  test('tells the Async story without tech in the lead', () => {
+    const async = fr.projects.find((project) => project.slug === shared.slugs.async);
+    expect(async?.lead).toBe('Une messagerie où l’on échange par la voix\u00a0: chacun enregistre ses messages et les écoute quand il veut, sans avoir à se caler sur un appel.');
+    expect(async?.challenge).toBe('Lancer une messagerie vocale en partant de zéro, de l’app iOS jusqu’au serveur.');
+    expect(async?.did).toEqual([
+      'J’ai construit l’app iOS de zéro.',
+      'J’ai créé l’enregistreur et le lecteur audio.',
+      'J’ai contribué au backend\u00a0: système de paiement, envoi de fichiers, optimisation des requêtes et architecture.',
+    ]);
+  });
+
   test('puts a non-breaking space before French double punctuation', () => {
     for (const [path, text] of strings(fr)) {
       expect(text, path).not.toMatch(/\S [:;?!»]/);
