@@ -208,8 +208,8 @@ const renderArticleTitle = (article: Article, content: Content) =>
 const renderArticle = (article: Article, content: Content) =>
   `<a href="${escapeHtml(article.href ?? content.profiles.medium)}" target="_blank" rel="noopener noreferrer"><span class="mono mut">${escapeHtml(content.sections.writing.source)} · ${escapeHtml(article.date)}</span>${renderArticleTitle(article, content)} ↗</a>`;
 
-const renderPhoto = (photo: Photo, imagesRoot: string) =>
-  `<figure class="pic"><img src="${imagesRoot}images/${escapeHtml(photo.src)}" alt="${escapeHtml(photo.alt)}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async"></figure>`;
+const renderPhoto = (photo: Photo, root: string) =>
+  `<figure class="pic"><img src="${root}${escapeHtml(photo.src)}" alt="${escapeHtml(photo.alt)}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async"></figure>`;
 
 const renderGroups = (groups: readonly QualityGroup[]) => {
   const filled = groups.filter((group) => group.items.length > 0);
@@ -221,7 +221,7 @@ const renderGroups = (groups: readonly QualityGroup[]) => {
   return `<div class="qs">${lists.join('')}</div>`;
 };
 
-const renderAbout = (content: Content, root: string) => {
+const renderAbout = (content: Content, imagesRoot: string) => {
   const { about } = content;
   const career = about.career === undefined ? '' : renderLink(about.career, 'u mono');
   const reads = content.writing.length === 0 ? '' : `<div class="reads">${content.writing.map((article) => renderArticle(article, content)).join('')}</div>`;
@@ -229,7 +229,7 @@ const renderAbout = (content: Content, root: string) => {
     '<section id="about" class="sec w">',
     renderSectionHead(content.sections.about.title, content.hero.place),
     '<div class="ab rv">',
-    about.photo === undefined ? '' : renderPhoto(about.photo, root),
+    about.photo === undefined ? '' : renderPhoto(about.photo, imagesRoot),
     '<div class="txt">',
     `<blockquote>${renderEmphasis(about.statement)}</blockquote>`,
     `<p>${escapeHtml(about.body)}</p>`,
@@ -303,7 +303,7 @@ export const render = (site: Site, lang: Lang) => {
       '<main id="top">',
       renderHero(content.hero),
       renderWork(content),
-      renderAbout(content, ''),
+      renderAbout(content, relativePath(pagePath(lang, ''), 'images/')),
       renderJudo(content.judo),
       renderContact(content),
       '</main>',

@@ -298,7 +298,9 @@ describe('home: about, writing and judo', () => {
     const photo = { src: 'kevin.jpg', alt: 'Kevin Budain, smiling', width: 800, height: 1000 };
     const html = renderEn({ ...content, about: { ...content.about, photo } });
     const image = voidElements(sectionOf(html, 'about'), 'img')[0];
-    expect(image).toMatchObject({ src: 'images/kevin.jpg', alt: 'Kevin Budain, smiling', width: '800', height: '1000' });
+    expect(image).toMatchObject({ src: '../images/kevin.jpg', alt: 'Kevin Budain, smiling', width: '800', height: '1000' });
+    const french = render({ ...site, fr: { ...site.fr, about: { ...site.fr.about, photo } } }, 'fr');
+    expect(voidElements(sectionOf(french, 'about'), 'img')[0]?.src).toBe('images/kevin.jpg');
     expect((structuredData(html).mainEntity as { image: string }).image).toBe('https://kevinbudain.fr/images/kevin.jpg');
   });
 
@@ -463,11 +465,17 @@ describe('links', () => {
   });
 
   test('every internal link of all 12 pages resolves to a built file and none starts with a slash', () => {
-    const built = new Set([...everyPage.map((page) => page.path), 'styles.css']);
-    everyPage.forEach((page) => {
+    const photo = { src: 'kevin.jpg', alt: 'Kevin Budain, smiling', width: 800, height: 1000 };
+    const withPhoto = { fr: { ...site.fr, about: { ...site.fr.about, photo } }, en: { ...site.en, about: { ...site.en.about, photo } } };
+    const pagesWithPhoto = pages(withPhoto);
+    const built = new Set([...pagesWithPhoto.map((page) => page.path), 'styles.css', 'images/kevin.jpg']);
+    expect(pagesWithPhoto).toHaveLength(12);
+    pagesWithPhoto.forEach((page) => {
       const internal = elements(page.html, 'a').map((link) => link.attributes.href ?? '').filter((href) => !/^(https?:|mailto:)/.test(href));
       const stylesheet = voidElements(page.html, 'link').find((attributes) => attributes.rel === 'stylesheet')?.href ?? '';
-      [...internal, stylesheet].forEach((href) => {
+      const sources = voidElements(page.html, 'img').map((attributes) => attributes.src ?? '');
+      if (page.path.endsWith('index.html') && !page.path.includes('projects/')) expect(sources).toHaveLength(1);
+      [...internal, stylesheet, ...sources].forEach((href) => {
         expect(href).not.toMatch(/^\//);
         const url = new URL(href, `https://site.test/${page.path}`);
         const path = url.pathname.endsWith('/') ? `${url.pathname.slice(1)}index.html` : url.pathname.slice(1);
