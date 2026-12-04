@@ -798,6 +798,11 @@ describe('project rows on touch screens', () => {
     expect(css).not.toContain('fillrow');
     expect(css).not.toContain('@media (hover:none)');
   });
+
+  test('do not flash the browser tap highlight on links', () => {
+    const css = readFileSync(join(import.meta.dir, 'styles.css'), 'utf8');
+    expect(css).toMatch(/(^|\n)a\{[^}]*-webkit-tap-highlight-color:transparent/);
+  });
 });
 
 describe('project title transition', () => {
