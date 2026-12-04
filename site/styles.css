@@ -4,7 +4,7 @@
 @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-500-latin.woff2) format('woff2')}
 
 body{margin:0;background:#141210}
-a{color:#ede6da}a:hover{color:#ffb340}
+a{color:#ede6da;-webkit-tap-highlight-color:transparent}a:hover{color:#ffb340}
 a:focus-visible{outline:3px solid #ffb340;outline-offset:4px}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 .dj{background:#141210;color:#ede6da;font-family:'Instrument Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -66,12 +66,13 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 
 /* Project rows: the whole row links to the project page */
 .pj{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1.1fr) 40px;gap:24px;align-items:center;padding:22px 12px;border-bottom:1px solid #2b2723;text-decoration:none;color:#ede6da;background:linear-gradient(#ffb340,#ffb340) no-repeat left / 0% 100%;transition:background-size .5s cubic-bezier(.6,0,.2,1),color .3s}
-.pj:hover,.pj:focus-visible{background-size:100% 100%;color:#141210}
-.pj:hover .mut,.pj:focus-visible .mut{color:#3a2a20}
+.pj:hover,.pj:focus-visible,.pj:active{background-size:100% 100%;color:#141210}
+.pj:active,.pj:active .n{transition:none}
+.pj:hover .mut,.pj:focus-visible .mut,.pj:active .mut{color:#3a2a20}
 .pj .n{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:22px;color:#ffb340;transition:color .3s}
-.pj:hover .n,.pj:focus-visible .n{color:#141210}
+.pj:hover .n,.pj:focus-visible .n,.pj:active .n{color:#141210}
 .pj .pt{display:block}
-.pj h3{margin:4px 0 0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:34px;letter-spacing:-.035em;line-height:1}
+.pj h3{width:fit-content;margin:4px 0 0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:34px;letter-spacing:-.035em;line-height:1}
 .pj .ps{font-size:17px;line-height:1.45}
 .pj .go{font-size:28px;text-align:right;transition:transform .25s}
 .pj:hover .go,.pj:focus-visible .go{transform:translateX(6px)}
@@ -119,7 +120,7 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 .ph{padding-top:40px}
 .back{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
 .ph>.mono{margin:8px 0 0}
-.ph h1{margin:16px 0 0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:96px;line-height:.92;letter-spacing:-.05em}
+.ph h1{width:fit-content;margin:16px 0 0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:96px;line-height:.92;letter-spacing:-.05em}
 .lead{max-width:860px;margin:28px 0 0;font-family:'Bricolage Grotesque',sans-serif;font-weight:500;font-size:28px;line-height:1.2;letter-spacing:-.02em}
 .cs{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;margin-top:48px;padding-top:32px;border-top:1.5px solid #ede6da}
 .cs .body{grid-column:span 7}
@@ -143,8 +144,8 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 .cta .sm p{margin:0 0 8px}
 .cta .u{border-color:#141210}
 .next{display:flex;justify-content:space-between;align-items:center;gap:24px;padding-top:40px;padding-bottom:40px;text-decoration:none}
-.next b{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:40px;letter-spacing:-.035em;text-align:right}
-.next:hover b{color:#ffb340}
+.next b{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:40px;letter-spacing:-.035em;text-align:right;display:flex;align-items:flex-end;justify-content:flex-end;gap:.25em}
+.next:is(:hover,:active) b{color:#ffb340}
 
 .foot{display:flex;justify-content:space-between;padding-top:24px;padding-bottom:40px;border-top:1px solid #2b2723}
 
@@ -174,17 +175,14 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 .ph{padding-top:24px}.ph h1{font-size:48px}.lead{font-size:21px}
 .cta h2{font-size:36px}.next b{font-size:26px}
 }
-@media (hover:none){
-@supports (animation-timeline: view()){
-.pj.rv{view-timeline-name:--row;animation:rv linear both,fillrow linear both;animation-timeline:view(),view();animation-range:entry 5% cover 30%,cover 30% cover 70%}
-@keyframes fillrow{0%,100%{background-size:0% 100%;color:#ede6da}40%,60%{background-size:100% 100%;color:#141210}}
-.pj .n{animation:nrow linear both;animation-timeline:--row;animation-range:cover 30% cover 70%}
-@keyframes nrow{0%,100%{color:#ffb340}40%,60%{color:#141210}}
-.pj .mut{animation:mrow linear both;animation-timeline:--row;animation-range:cover 30% cover 70%}
-@keyframes mrow{0%,100%{color:#a39b8f}40%,60%{color:#3a2a20}}
-}
-}
+@view-transition{navigation:auto}
+.top{view-transition-name:top}.intro{view-transition-name:intro}
+::view-transition-new(intro){animation:none}
+::view-transition-group(top){z-index:1}::view-transition-group(intro){z-index:2}
+::view-transition-group(*){animation-duration:.5s;animation-timing-function:cubic-bezier(.6,0,.2,1)}
+body:has(a[href^="../../#"]:not([href$="#work"]):is(:hover,:focus-visible,:active)) .ph h1{view-transition-name:none}
 @media (prefers-reduced-motion:reduce){
+@view-transition{navigation:none}
 html{scroll-behavior:auto}
 .dj *{animation:none !important;transition:none !important}
 .intro{display:none}

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { content, site } from './content.ts';
 import type { Content, Lang } from './content.ts';
-import { pages, relativePath, render, renderProject } from './render.ts';
+import { pages, relativePath, render, renderProject, servedStylesheet, transitionStyles } from './render.ts';
 
 interface Element {
   readonly tag: string;
@@ -789,5 +789,96 @@ describe('article titles', () => {
     const articles = elements(sectionOf(frenchHome, 'about'), 'span').filter((span) => span.attributes.lang === 'en');
     expect(articles.map((span) => text(span.inner))).toEqual(site.fr.writing.map((article) => article.title));
     expect(elements(sectionOf(home, 'about'), 'span').filter((span) => span.attributes.lang !== undefined)).toHaveLength(0);
+  });
+});
+
+describe('project rows on touch screens', () => {
+  test('do not sweep a colour fill while scrolling', () => {
+    const css = readFileSync(join(import.meta.dir, 'styles.css'), 'utf8');
+    expect(css).not.toContain('fillrow');
+    expect(css).not.toContain('@media (hover:none)');
+  });
+
+  test('do not flash the browser tap highlight on links', () => {
+    const css = readFileSync(join(import.meta.dir, 'styles.css'), 'utf8');
+    expect(css).toMatch(/(^|\n)a\{[^}]*-webkit-tap-highlight-color:transparent/);
+  });
+
+  test('fill a pressed row amber at once, like hover', () => {
+    const css = readFileSync(join(import.meta.dir, 'styles.css'), 'utf8');
+    expect(css).toContain('.pj:hover,.pj:focus-visible,.pj:active{background-size:100% 100%;color:#141210}');
+    expect(css).toContain('.pj:active,.pj:active .n{transition:none}');
+    expect(css).toContain('.next:is(:hover,:active) b{color:#ffb340}');
+  });
+});
+
+describe('project title transition', () => {
+  const transitionClasses = (html: string) => [...html.matchAll(/class="([^"]*)"/g)].flatMap((match) => (match[1] ?? '').split(/\s+/)).filter((name) => name.startsWith('vt-'));
+  const slugs = content.projects.map((project) => project.slug);
+  const css = readFileSync(join(import.meta.dir, 'styles.css'), 'utf8');
+
+  test.each([
+    ['french', frenchHome],
+    ['english', home],
+  ])('%s home gives each project row title its own vt class', (_name, html) => {
+    const rows = elements(sectionOf(html, 'work'), 'a').filter((row) => row.attributes.class?.startsWith('pj'));
+    expect(rows.map((row) => elements(row.inner, 'h3')[0]?.attributes.class)).toEqual(slugs.map((slug) => `vt-${slug}`));
+    const classes = transitionClasses(html);
+    expect(new Set(classes).size).toBe(classes.length);
+  });
+
+  test('project page names only its own h1; the next project title gets a hover-only vn class', () => {
+    const own = content.projects[0]?.slug;
+    const next = content.projects[1]?.slug;
+    expect(elements(sorare, 'h1')[0]?.attributes.class).toBe(`vt-${own}`);
+    const link = elements(sorare, 'a').find((anchor) => anchor.attributes.class?.startsWith('next'));
+    expect(elements(link?.inner ?? '', 'span').find((span) => span.attributes.class === `vn-${next}`)?.inner).toBe(content.projects[1]?.title);
+    expect(transitionClasses(sorare)).toEqual([`vt-${own}`]);
+  });
+
+  test('transitionStyles holds one view-transition-name rule per slug', () => {
+    expect(transitionStyles(['sorare', 'swift-routing'])).toBe(
+      '.vt-sorare,.next:is(:hover,:focus-visible,:active) .vn-sorare{view-transition-name:pj-sorare}\n' +
+        '.vt-swift-routing,.next:is(:hover,:focus-visible,:active) .vn-swift-routing{view-transition-name:pj-swift-routing}\n',
+    );
+    expect(transitionStyles([])).toBe('');
+  });
+
+  test('served stylesheet is the source plus one view-transition-name rule per project, with the opt-in and reduced-motion off switch', () => {
+    const served = servedStylesheet(css, slugs);
+    expect(served).toContain('@view-transition{navigation:auto}');
+    const reduced = served.match(/@media \(prefers-reduced-motion:reduce\)\{([\s\S]*?)\n\}/)?.[1] ?? '';
+    expect(reduced).toContain('@view-transition{navigation:none}');
+    expect(served.startsWith(css)).toBe(true);
+    for (const slug of slugs) expect(served.split(`view-transition-name:pj-${slug}}`).length - 1).toBe(1);
+    expect(served.match(/view-transition-name:pj-/g)?.length).toBe(slugs.length);
+  });
+
+  test('the next project title and its arrow share a flex row, so the arrow stays on the last line of a wrapped title', () => {
+    expect(css).toMatch(/\.next b\{[^}]*display:flex;align-items:flex-end;justify-content:flex-end;gap:\.25em/);
+  });
+
+  test('morphing titles hug their text, so old and new snapshot boxes have matching shapes', () => {
+    expect(css).toMatch(/\.ph h1\{[^}]*width:fit-content/);
+    expect(css).toMatch(/\.pj h3\{[^}]*width:fit-content/);
+  });
+
+  test('the sticky header and the intro curtain get their own groups so they paint above the titles', () => {
+    const served = servedStylesheet(css, slugs);
+    expect(served).toMatch(/\.top\{view-transition-name:top\}/);
+    expect(served).toMatch(/\.intro\{view-transition-name:intro\}/);
+    expect(served).toMatch(/::view-transition-new\(intro\)\{animation:none\}/);
+    expect(served).toMatch(/::view-transition-group\(top\)\{z-index:1\}/);
+    expect(served).toMatch(/::view-transition-group\(intro\)\{z-index:2\}/);
+  });
+
+  test('leaving a project page for a home section other than the list does not morph the title', () => {
+    expect(css).toContain(
+      'body:has(a[href^="../../#"]:not([href$="#work"]):is(:hover,:focus-visible,:active)) .ph h1{view-transition-name:none}',
+    );
+    const links = elements(sorare, 'a').map((anchor) => anchor.attributes.href ?? '');
+    const homeLinks = links.filter((href) => href.startsWith('../../#'));
+    expect(homeLinks.filter((href) => !href.endsWith('#work')).length).toBeGreaterThan(0);
+    expect(homeLinks.filter((href) => href.endsWith('#work')).length).toBeGreaterThan(0);
   });
 });

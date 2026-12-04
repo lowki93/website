@@ -19,6 +19,15 @@ export const projectFolder = (project: Pick<Project, 'slug'>) => `projects/${pro
 
 const otherLang = (lang: Lang): Lang => (lang === 'fr' ? 'en' : 'fr');
 
+// One rule per slug: the CSP forbids style attributes, so each title gets its view-transition-name from the stylesheet.
+// A row title and a page title (vt-) always carry it. The Next project title (vn-) carries it only while that link is
+// being followed (hovered, keyboard-focused or pressed), so opening a project from the list doesn't also fly its next title.
+export const transitionStyles = (slugs: readonly string[]) =>
+  slugs.map((slug) => `.vt-${slug},.next:is(:hover,:focus-visible,:active) .vn-${slug}{view-transition-name:pj-${slug}}\n`).join('');
+
+// The stylesheet as served: the source plus the generated view-transition-name rules.
+export const servedStylesheet = (source: string, slugs: readonly string[]) => `${source}\n${transitionStyles(slugs)}`;
+
 // Folder of a language inside dist/ and the site URL: French at the root, English under en/.
 export const languageFolder = (lang: Lang) => (lang === 'fr' ? '' : 'en/');
 
@@ -181,7 +190,7 @@ const renderProjectRow = (project: Project, index: number) =>
   [
     `<a class="pj rv" href="${escapeHtml(projectFolder(project))}">`,
     `<span class="n">${counter(index)}</span>`,
-    `<span class="pt"><span class="mono mut">${projectMeta(project)}</span><h3>${escapeHtml(project.title)}</h3></span>`,
+    `<span class="pt"><span class="mono mut">${projectMeta(project)}</span><h3 class="vt-${escapeHtml(project.slug)}">${escapeHtml(project.title)}</h3></span>`,
     `<span class="ps">${escapeHtml(project.summary)}</span>`,
     '<span class="go" aria-hidden="true">→</span>',
     '</a>',
@@ -371,7 +380,7 @@ export const renderProject = (site: Site, lang: Lang, index: number) => {
       '<section class="ph w">',
       `<a class="back mono mut" href="${root}#work">${escapeHtml(labels.back)}</a>`,
       `<p class="mono mut">${counter(index)} · ${projectMeta(project)}</p>`,
-      `<h1>${escapeHtml(project.title)}</h1>`,
+      `<h1 class="vt-${escapeHtml(project.slug)}">${escapeHtml(project.title)}</h1>`,
       `<p class="lead">${escapeHtml(project.lead)}</p>`,
       '<div class="cs">',
       '<div class="body">',
@@ -392,7 +401,7 @@ export const renderProject = (site: Site, lang: Lang, index: number) => {
       '</section>',
       next === undefined || next.slug === project.slug
         ? ''
-        : `<a class="next w" href="../${escapeHtml(next.slug)}/"><span class="mono mut">${escapeHtml(labels.next)}</span><b>${escapeHtml(next.title)} →</b></a>`,
+        : `<a class="next w" href="../${escapeHtml(next.slug)}/"><span class="mono mut">${escapeHtml(labels.next)}</span><b><span class="vn-${escapeHtml(next.slug)}">${escapeHtml(next.title)}</span> →</b></a>`,
       '</main>',
       renderFooter(content.footer),
     ],

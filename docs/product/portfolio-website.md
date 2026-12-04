@@ -59,7 +59,7 @@ LinkedIn is the primary contact, for hiring and for consulting, and the link to 
 
 ## Visual direction
 
-Dojo: warm charcoal, cream text, light amber accent, heavy grotesque display type. Masked line reveals, drawn rule, numbered project rows that fill amber (hover or keyboard focus on pointer devices, scroll-driven on touch), a short amber load intro ("Product / builder.") on the home page lasting about 2.5 s that never blocks clicks.
+Dojo: warm charcoal, cream text, light amber accent, heavy grotesque display type. Masked line reveals, drawn rule, numbered project rows that fill amber on hover or keyboard focus, project titles that morph between the list and their page, a short amber load intro ("Product / builder.") on the home page lasting about 2.5 s that never blocks clicks.
 
 ## Accessibility and motion
 
