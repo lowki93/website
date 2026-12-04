@@ -499,9 +499,17 @@ describe('links', () => {
 });
 
 describe('intro curtain', () => {
-  test('stylesheet hides the intro when the page is opened on an anchor', () => {
+  test('stylesheet finishes the intro instantly when the page is opened on an anchor', () => {
     const css = readFileSync(join(import.meta.dir, 'styles.css'), 'utf8');
-    expect(css).toMatch(/\.dj:has\(:target\)\s+\.intro\s*\{\s*display:\s*none/);
+    expect(css).toMatch(
+      /\.dj:has\(:target\)\s+\.intro,\s*\.dj:has\(:target\)\s+\.intro\s+\*\s*\{\s*animation-delay:\s*0s;\s*animation-duration:\s*0s/,
+    );
+    expect(css).not.toMatch(/:has\(:target\)[^{]*\.intro[^{]*\{[^}]*display:\s*none/);
+  });
+
+  test('stylesheet drops the hero reveal delays when the page is opened on an anchor', () => {
+    const css = readFileSync(join(import.meta.dir, 'styles.css'), 'utf8');
+    expect(css).toMatch(/\.dj:has\(:target\)\s+:is\(\.nm \.ln span,\s*\.rule,\s*\.role,\s*\.side\)\s*\{\s*animation-delay:\s*0s/);
   });
 });
 
