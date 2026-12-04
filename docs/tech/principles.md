@@ -8,5 +8,6 @@
 - All content lives in one easy-to-edit source, separate from layout.
 - No page ships runtime JavaScript (JSON-LD data blocks are not scripts that run). ([ADR-0001](adr/0001-static-site-generated-by-bun.md))
 - All asset and page paths are relative: the site works both at `https://kevinbudain.fr/` and at its github.io address under `/website/`. ([ADR-0002](adr/0002-github-pages-hosting.md))
+- Every page has a twin in the other language at the same path, with or without the `/en/` prefix (`/projects/x/` and `/en/projects/x/`); links stay relative. ([ADR-0005](adr/0005-french-root-english-under-en.md))
 - No third-party request at runtime: fonts and assets are self-hosted. ([ADR-0003](adr/0003-self-hosted-fonts.md))
 - Every behaviour that can be asserted on rendered HTML has a test at `render()` or `renderProject()`. ([ADR-0004](adr/0004-single-render-test-seam.md))
