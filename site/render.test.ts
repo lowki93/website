@@ -807,19 +807,19 @@ describe('project title transition', () => {
     expect(new Set(classes).size).toBe(classes.length);
   });
 
-  test('project page carries vt classes only on its own h1 and the next project title', () => {
+  test('project page names only its own h1; the next project title gets a hover-only vn class', () => {
     const own = content.projects[0]?.slug;
     const next = content.projects[1]?.slug;
     expect(elements(sorare, 'h1')[0]?.attributes.class).toBe(`vt-${own}`);
     const link = elements(sorare, 'a').find((anchor) => anchor.attributes.class?.startsWith('next'));
-    expect(elements(link?.inner ?? '', 'span').find((span) => span.attributes.class === `vt-${next}`)?.inner).toBe(content.projects[1]?.title);
-    expect(transitionClasses(sorare)).toEqual([`vt-${own}`, `vt-${next}`]);
-    expect(new Set(transitionClasses(sorare)).size).toBe(2);
+    expect(elements(link?.inner ?? '', 'span').find((span) => span.attributes.class === `vn-${next}`)?.inner).toBe(content.projects[1]?.title);
+    expect(transitionClasses(sorare)).toEqual([`vt-${own}`]);
   });
 
   test('transitionStyles holds one view-transition-name rule per slug', () => {
     expect(transitionStyles(['sorare', 'swift-routing'])).toBe(
-      '.vt-sorare{view-transition-name:pj-sorare}\n.vt-swift-routing{view-transition-name:pj-swift-routing}\n',
+      '.vt-sorare,.next:is(:hover,:focus,:active) .vn-sorare{view-transition-name:pj-sorare}\n' +
+        '.vt-swift-routing,.next:is(:hover,:focus,:active) .vn-swift-routing{view-transition-name:pj-swift-routing}\n',
     );
     expect(transitionStyles([])).toBe('');
   });

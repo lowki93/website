@@ -20,8 +20,10 @@ export const projectFolder = (project: Pick<Project, 'slug'>) => `projects/${pro
 const otherLang = (lang: Lang): Lang => (lang === 'fr' ? 'en' : 'fr');
 
 // One rule per slug: the CSP forbids style attributes, so each title gets its view-transition-name from the stylesheet.
+// A row title and a page title (vt-) always carry it. The Next project title (vn-) carries it only while that link is
+// being followed (hovered, focused or pressed), so opening a project from the list doesn't also fly its next title.
 export const transitionStyles = (slugs: readonly string[]) =>
-  slugs.map((slug) => `.vt-${slug}{view-transition-name:pj-${slug}}\n`).join('');
+  slugs.map((slug) => `.vt-${slug},.next:is(:hover,:focus,:active) .vn-${slug}{view-transition-name:pj-${slug}}\n`).join('');
 
 // Folder of a language inside dist/ and the site URL: French at the root, English under en/.
 export const languageFolder = (lang: Lang) => (lang === 'fr' ? '' : 'en/');
@@ -396,7 +398,7 @@ export const renderProject = (site: Site, lang: Lang, index: number) => {
       '</section>',
       next === undefined || next.slug === project.slug
         ? ''
-        : `<a class="next w" href="../${escapeHtml(next.slug)}/"><span class="mono mut">${escapeHtml(labels.next)}</span><b><span class="vt-${escapeHtml(next.slug)}">${escapeHtml(next.title)}</span> →</b></a>`,
+        : `<a class="next w" href="../${escapeHtml(next.slug)}/"><span class="mono mut">${escapeHtml(labels.next)}</span><b><span class="vn-${escapeHtml(next.slug)}">${escapeHtml(next.title)}</span> →</b></a>`,
       '</main>',
       renderFooter(content.footer),
     ],
