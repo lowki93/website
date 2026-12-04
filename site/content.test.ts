@@ -88,6 +88,16 @@ describe('French copy', () => {
     expect(fr.llms.otherLanguage).toBe('English version');
   });
 
+  test('uses the approved natural About and judo wording', () => {
+    expect(fr.about.statement).toBe('Je pars toujours des besoins de l’utilisateur. *Ensuite*, je donne à l’équipe les moyens d’y répondre.');
+    expect(fr.about.body).toBe('Après une formation en design et en code aux Gobelins, j’ai passé onze ans à développer des apps iOS, de la petite startup à la scale-up.');
+    const labels = fr.about.groups.flatMap((group) => group.items.map((item) => item.label));
+    expect(labels).toContain('Proche du produit');
+    expect(labels).toContain('Vite et bien');
+    expect(labels).toContain('De l’idée à la prod');
+    expect(fr.judo.text.endsWith('on se relève, on corrige le tir.')).toBe(true);
+  });
+
   test('puts a non-breaking space before French double punctuation', () => {
     for (const [path, text] of strings(fr)) {
       expect(text, path).not.toMatch(/\S [:;?!»]/);

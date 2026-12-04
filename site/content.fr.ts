@@ -156,24 +156,24 @@ export const french = ({ siteUrl, name, initials, profiles, slugs, repositories 
     },
   ],
   about: {
-    statement: 'Je commence par la personne qui tient le téléphone. *Ensuite* je construis ce qui permet à une équipe de livrer pour elle.',
-    body: 'Design et code aux Gobelins, puis onze ans d’iOS, des startups de trois personnes aux scale-ups.',
+    statement: 'Je pars toujours des besoins de l’utilisateur. *Ensuite*, je donne à l’équipe les moyens d’y répondre.',
+    body: 'Après une formation en design et en code aux Gobelins, j’ai passé onze ans à développer des apps iOS, de la petite startup à la scale-up.',
     groups: [
       {
         title: 'Ma façon de travailler',
         items: [
-          { label: 'L’utilisateur d’abord', text: 'Je pars de la personne qui tient le téléphone, puis j’écris le code.' },
-          { label: 'Vite, et bien fait', text: 'Je livre vite sans rien casser : Aircall était en ligne en trois mois.' },
-          { label: 'Pour l’équipe', text: 'Des startups de trois personnes à une scale-up de 650, je construis ce qui permet à une équipe de livrer.' },
-          { label: 'La discipline d’un athlète', text: 'S’entraîner pour LA 2028 m’a appris à tomber, me relever et corriger proprement.' },
+          { label: 'Proche du produit', text: 'Je travaille main dans la main avec le design et le produit, pas seulement avec le code.' },
+          { label: 'Vite et bien', text: 'Je livre vite, sans sacrifier la qualité.' },
+          { label: 'Au service de l’équipe', text: 'Je mets en place l’architecture et les outils qui permettent à toute l’équipe de livrer plus vite, et plus sereinement.' },
+          { label: 'La discipline d’un athlète', text: 'Préparer LA 2028 m’apprend à tomber, à me relever et à corriger le tir.' },
         ],
       },
       {
         title: 'Ce que je fais',
         items: [
           { label: 'iOS', text: 'Swift 6, SwiftUI, Swift Concurrency, Combine.' },
-          { label: 'Architecture', text: 'Des apps modulaires, une base de code pour plusieurs produits, une navigation type-safe.' },
-          { label: 'De zéro', text: 'Je construis des apps de zéro jusqu’à la production.' },
+          { label: 'Architecture', text: 'Le produit guide l’architecture, pas l’inverse : je commence simple et je fais évoluer le code quand le besoin se présente.' },
+          { label: 'De l’idée à la prod', text: 'Je construis l’app de bout en bout, de la première maquette à la mise en ligne.' },
           { label: 'Full stack', text: 'Node.js, TypeScript, monorepos et workflows d’agents IA.' },
         ],
       },
@@ -186,7 +186,7 @@ export const french = ({ siteUrl, name, initials, profiles, slugs, repositories 
   ],
   judo: {
     heading: 'Cap sur LA 2028.',
-    text: 'En dehors de l’IDE, je suis judoka international pour le Cameroun et je m’entraîne pour les Jeux olympiques. Sur le tatami comme dans une base de code : tomber, se relever, corriger proprement.',
+    text: 'En dehors de l’IDE, je suis judoka international pour le Cameroun et je m’entraîne pour les Jeux olympiques. Sur le tatami comme dans le code : on tombe, on se relève, on corrige le tir.',
   },
   contact: {
     note: 'Ouvert aux postes de lead & Product Builder',
