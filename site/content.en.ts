@@ -59,6 +59,7 @@ export const english = ({ siteUrl, name, initials, profiles, slugs, repositories
         'Rebuilt the architecture so one codebase serves every sport.',
         'Moved the app to Swift 6.',
         'Rewrote its navigation, the need that later became swift-routing.',
+        'Moved the architecture to domain-driven design (DDD).',
       ],
       tags: ['Fantasy sports', 'Digital collectibles', 'Swift 6'],
       related: slugs.swiftRouting,

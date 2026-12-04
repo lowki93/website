@@ -58,16 +58,17 @@ export const french = ({ siteUrl, name, initials, profiles, slugs, repositories 
       challenge:
         'Le football, la NBA et la MLB ont chacun leur jeu, leurs cartes et leurs règles, et tout vit dans une seule app iOS utilisée par des millions de fans.',
       did: [
-        'J’ai refondu l’architecture pour qu’une seule base de code serve tous les sports.',
-        'J’ai fait passer l’app à Swift 6.',
-        'J’ai réécrit sa navigation, le besoin qui est ensuite devenu swift-routing.',
+        'J’ai migré l’app vers Swift 6 et Swift Concurrency.',
+        'J’ai mutualisé le code : une seule base de code pour les trois sports.',
+        'J’ai refondu la navigation, ce qui a donné naissance à swift-routing.',
+        'J’ai migré l’architecture vers le DDD (Domain-Driven Design).',
       ],
       tags: ['Fantasy sport', 'Objets de collection numériques', 'Swift 6'],
       related: slugs.swiftRouting,
       seo: {
         title: 'Sorare iOS : une seule base de code pour tous les sports',
         description:
-          'Comment Kevin Budain a refondu l’architecture iOS de Sorare pour qu’une seule base de code serve le football, la NBA et la MLB, l’a fait passer à Swift 6 et a réécrit sa navigation.',
+          'Comment Kevin Budain a migré l’app iOS de Sorare vers Swift 6 et Swift Concurrency, mutualisé une seule base de code pour le football, la NBA et la MLB, refondu sa navigation et migré son architecture vers le DDD.',
       },
     },
     {

@@ -375,6 +375,7 @@ describe('project page', () => {
       'Rebuilt the architecture so one codebase serves every sport.',
       'Moved the app to Swift 6.',
       'Rewrote its navigation, the need that later became swift-routing.',
+      'Moved the architecture to domain-driven design (DDD).',
     ]);
   });
 

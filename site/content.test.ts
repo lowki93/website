@@ -119,6 +119,16 @@ describe('French copy', () => {
     expect(titles[shared.slugs.async]).toBe('Échanger par la voix, à son rythme');
   });
 
+  test('lists what Kevin brought to Sorare, in his order', () => {
+    const sorare = fr.projects.find((project) => project.slug === shared.slugs.sorare);
+    expect(sorare?.did).toEqual([
+      'J’ai migré l’app vers Swift 6 et Swift Concurrency.',
+      'J’ai mutualisé le code : une seule base de code pour les trois sports.',
+      'J’ai refondu la navigation, ce qui a donné naissance à swift-routing.',
+      'J’ai migré l’architecture vers le DDD (Domain-Driven Design).',
+    ]);
+  });
+
   test('puts a non-breaking space before French double punctuation', () => {
     for (const [path, text] of strings(fr)) {
       expect(text, path).not.toMatch(/\S [:;?!»]/);
