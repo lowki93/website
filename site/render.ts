@@ -85,7 +85,7 @@ const renderHeader = (content: Content, root: string) => {
     '<header class="top">',
     '<div class="w">',
     `<a class="mark" href="${brandHref}" aria-label="${brandLabel}"><b aria-hidden="true">${escapeHtml(hero.initials)}</b><span>${escapeHtml(hero.name)}</span></a>`,
-    `<nav aria-label="Main" class="mono">${links.join('')}</nav>`,
+    `<nav aria-label="${escapeHtml(sections.nav.label)}" class="mono">${links.join('')}</nav>`,
     '</div>',
     '</header>',
   ].join('\n');
@@ -146,7 +146,7 @@ const renderProjectRow = (project: Project, index: number) =>
 const renderWork = (content: Content) =>
   [
     '<section id="work" class="sec w">',
-    renderSectionHead(content.sections.work.title, `${content.projects.length} ${content.sections.work.count}`),
+    renderSectionHead(content.sections.work.title, content.sections.work.count.replace('{count}', String(content.projects.length))),
     ...content.projects.map(renderProjectRow),
     '</section>',
   ].join('\n');

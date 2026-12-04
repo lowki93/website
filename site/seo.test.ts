@@ -62,6 +62,16 @@ describe('llmsTxt', () => {
     expect(llms).toContain(`- [LinkedIn](${content.profiles.linkedin})`);
   });
 
+  test('section headings come from content', () => {
+    const other = { ...content, llms: { ...content.llms, projects: 'Réalisations', contact: 'Me joindre' } };
+    const text = llmsTxt(other) ?? '';
+    expect(text).toContain('\n## Réalisations\n');
+    expect(text).toContain('\n## Me joindre\n');
+    expect(text).not.toContain('## Projects');
+    expect(llms).toContain('\n## Projects\n');
+    expect(llms).toContain('\n## Contact\n');
+  });
+
   test('is not produced without a site URL', () => {
     expect(llmsTxt({ ...content, site: { title: 'T', description: 'D' } })).toBeUndefined();
   });

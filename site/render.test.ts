@@ -563,7 +563,7 @@ describe('all page copy comes from content', () => {
     hero: { ...content.hero, name: 'Ada Lovelace', initials: 'AL', place: 'London', brandHint: 'to the top' },
     sections: {
       ...content.sections,
-      work: { title: 'Things', nav: 'Things nav', count: 'items' },
+      work: { title: 'Things', nav: 'Things nav', count: '{count} items' },
       about: { title: 'Me', nav: 'Me nav' },
       writing: { source: 'Dev.to' },
       contact: { nav: 'Hi nav', fallbackCtaLabel: 'Ping me' },
@@ -602,5 +602,23 @@ describe('brand link accessible name', () => {
   test('escapes the label', () => {
     const html = render({ ...content, hero: { ...content.hero, name: 'A "B" <C>' } });
     expect(html).toContain('aria-label="A &quot;B&quot; &lt;C&gt;, home"');
+  });
+});
+
+describe('visitor-facing strings come from content', () => {
+  const other = {
+    ...content,
+    sections: { ...content.sections, nav: { label: 'Principal' }, work: { ...content.sections.work, count: '{count} réalisations' } },
+  } as unknown as Content;
+
+  test('the nav landmark name is the content value', () => {
+    const navs = [render(other), renderProject(other, 0)].map((html) => elements(html, 'nav')[0]?.attributes['aria-label']);
+    expect(navs).toEqual(['Principal', 'Principal']);
+    expect(elements(home, 'nav')[0]?.attributes['aria-label']).toBe('Main');
+  });
+
+  test('the project count is composed by the content template, not by render', () => {
+    expect(text(sectionOf(render(other), 'work'))).toContain('5 réalisations');
+    expect(text(sectionOf(home, 'work'))).toContain('5 projects');
   });
 });

@@ -30,11 +30,11 @@ export const llmsTxt = (content: Content) => {
     '',
     content.about.body,
     '',
-    '## Projects',
+    `## ${content.llms.projects}`,
     '',
     ...content.projects.map((project) => `- [${project.title}](${absolute(projectFolder(project))}): ${project.seo.description}`),
     '',
-    '## Contact',
+    `## ${content.llms.contact}`,
     '',
     `- ${content.contact.note}`,
     ...(content.contact.consulting === undefined
