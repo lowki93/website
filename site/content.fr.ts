@@ -62,7 +62,7 @@ export const french = ({ siteUrl, name, initials, profiles, slugs, repositories 
         'J’ai fait passer l’app à Swift 6.',
         'J’ai réécrit sa navigation, le besoin qui est ensuite devenu swift-routing.',
       ],
-      tags: ['Fantasy sports', 'Digital collectibles', 'Swift 6'],
+      tags: ['Fantasy sport', 'Objets de collection numériques', 'Swift 6'],
       related: slugs.swiftRouting,
       seo: {
         title: 'Sorare iOS : une seule base de code pour tous les sports',
@@ -146,7 +146,7 @@ export const french = ({ siteUrl, name, initials, profiles, slugs, repositories 
       challenge:
         'Construire un produit sur le backend, le web, iOS et Android en même temps, depuis un seul dépôt.',
       did: ['Un seul monorepo pour le backend, le web, iOS et Android.', 'Un workflow d’agents IA pour les construire ensemble.'],
-      tags: ['TypeScript', 'Monorepo', 'AI agents'],
+      tags: ['TypeScript', 'Monorepo', 'Agents IA'],
       links: [{ label: 'GitHub ↗', href: repositories.harness }],
       seo: {
         title: 'Harness : un produit sur quatre plateformes avec des agents IA',
