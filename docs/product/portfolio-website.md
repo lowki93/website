@@ -30,7 +30,7 @@ Short enough to read in under three screens on a desktop and four on a phone.
 |---|---|---|
 | 1 | Hero | Status badge "Open to Tech Lead & Head of Mobile roles", h1 "Product builder." (only h1), one-line subline. Main button "Hiring? Let's talk" (to contact), secondary "See my work" |
 | 2 | Work | Five numbered project rows: meta line (kind, context, years), title, one-line summary, arrow. The whole row links to the project page |
-| 3 | About | Short statement in Kevin's voice, one line of background, "Full career on LinkedIn", and the two Medium articles |
+| 3 | About | Optional photo, short statement in Kevin's voice, one line of background, "How I work" (soft skills) and "What I do" (know-how) as two short lists, "Full career on LinkedIn", and the two Medium articles. Without a photo the text takes the whole width |
 | 4 | Judo | "Road to LA 2028." band (professional judoka) |
 | 5 | Contact | "Hiring a Tech Lead? Let's talk" (LinkedIn); LinkedIn, GitHub and Medium; beside it "Also available: short iOS consulting" with three offers |
 | 6 | Footer | |
@@ -84,7 +84,7 @@ All content (projects and their pages, articles, links, about, contact) lives in
 - Blog or CMS, contact form or backend, analytics or tracking.
 - French version or language switch.
 - Employer timeline, career statistics, downloadable CV.
-- Photos, app screenshots or project images.
+- App screenshots or project images. The only photo is Kevin's own, optional, in About.
 - The other visual directions (A v1, A1 Keynote, A3 Instruments, B Xcode).
 - A freelance-first positioning (rates, booking page).
 

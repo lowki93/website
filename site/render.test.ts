@@ -247,7 +247,8 @@ describe('home: work', () => {
 describe('home: about, writing and judo', () => {
   const about = sectionOf(home, 'about');
 
-  test('about holds the two-part statement, the career link and both articles', () => {
+  test('about holds the two-part statement, the background, the career link and both articles', () => {
+    expect(text(about)).toContain(content.about.body);
     expect(text(elements(about, 'blockquote')[0]?.inner ?? '')).toBe(
       'I start with the person holding the phone. Then I build what lets a team ship for them.',
     );
@@ -257,6 +258,32 @@ describe('home: about, writing and judo', () => {
       ['Medium · Mar 2026Stop Fighting SwiftUI Navigation: A Type-Safe Approach with swift-routing ↗', content.profiles.medium],
       ['Medium · Mar 2026Two-Way Navigation in SwiftUI: The RouteContext Pattern ↗', content.profiles.medium],
     ]);
+  });
+
+  test('says how Kevin works and what he does, in two titled lists', () => {
+    const groups = about.match(/<div class="qs">([\s\S]*?)<\/ul><\/div><\/div>/)?.[0] ?? '';
+    expect(elements(groups, 'h3').map((heading) => text(heading.inner))).toEqual(['How I work', 'What I do']);
+    expect(elements(groups, 'li')).toHaveLength(8);
+    expect(text(groups)).toContain('User first. I start from the person holding the phone, then I write the code.');
+    expect(text(groups)).toContain('iOS. Swift 6, SwiftUI, Swift Concurrency, Combine.');
+  });
+
+  test('a group without items is hidden, and no groups means no lists', () => {
+    const emptyOne = render({ ...content, about: { ...content.about, groups: [{ title: 'Empty', items: [] }, ...content.about.groups] } });
+    expect(text(sectionOf(emptyOne, 'about'))).not.toContain('Empty');
+    expect(render({ ...content, about: { ...content.about, groups: [] } })).not.toContain('class="qs"');
+  });
+
+  test('without a photo there is no image', () => {
+    expect(about).not.toContain('<img');
+  });
+
+  test('a photo is shown with its description and size, from the images folder', () => {
+    const photo = { src: 'kevin.jpg', alt: 'Kevin Budain, smiling', width: 800, height: 1000 };
+    const html = render({ ...content, about: { ...content.about, photo } });
+    const image = voidElements(sectionOf(html, 'about'), 'img')[0];
+    expect(image).toMatchObject({ src: 'images/kevin.jpg', alt: 'Kevin Budain, smiling', width: '800', height: '1000' });
+    expect((structuredData(html).mainEntity as { image: string }).image).toBe('https://kevinbudain.fr/images/kevin.jpg');
   });
 
   test('an article with its own address links there instead of the Medium profile', () => {

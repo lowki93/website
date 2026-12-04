@@ -58,7 +58,7 @@ Everything a visitor reads lives in `site/content.ts`, typed by the `Content` in
 | Hero | `hero` | `status` is the badge ("Open to…"); `heading` is the `h1` ("Product builder.") and also fills the intro curtain, one word per line; `subline` is the sentence below; `primary` is the main button (to contact) and the optional `secondary` an underlined link. |
 | Labels | `sections` | Section titles, nav labels, the article source, the fallback contact label and every label of the project page (`sections.project`). |
 | Projects | `projects` | Ordered list, one page each at `projects/<slug>/`. `summary` is the home row; `lead`, `challenge`, `did` and the optional `results` fill the page; `seo` sets its title and description. `context`, `links`, `related` and `results` are optional. |
-| About | `about` | Wrap the emphasised words of `statement` in `*asterisks*`. `career` is the "Full career on LinkedIn" link. |
+| About | `about` | Wrap the emphasised words of `statement` in `*asterisks*`. `groups` are the "How I work" and "What I do" lists. `photo` is optional: put the file in `site/images/` and set `src`, `alt`, `width` and `height`; without it the text takes the whole width. `career` is the "Full career on LinkedIn" link. |
 | Articles | `writing` | Shown in About. Without `href`, an article links to the Medium profile. |
 | Judo | `judo` | Heading and text of the amber band. |
 | Contact | `contact` | `cta` is the hiring call to action, also used at the end of every project page; without it, it goes to LinkedIn. `email` is optional: no email, no email link. `consulting` is the optional "Also available" box. |

@@ -28,6 +28,25 @@ export interface Project {
   };
 }
 
+export interface Photo {
+  // Path inside site/images/, copied to dist/images/ by the build.
+  readonly src: string;
+  readonly alt: string;
+  readonly width: number;
+  readonly height: number;
+}
+
+export interface Quality {
+  readonly label: string;
+  readonly text: string;
+}
+
+// A titled list in About: soft skills ("How I work") or know-how ("What I do").
+export interface QualityGroup {
+  readonly title: string;
+  readonly items: readonly Quality[];
+}
+
 export interface Article {
   readonly date: string;
   readonly title: string;
@@ -83,6 +102,9 @@ export interface Content {
     // Wrap the emphasised words in *asterisks*.
     readonly statement: string;
     readonly body: string;
+    // Without a photo, the text takes the whole width.
+    readonly photo?: Photo;
+    readonly groups: readonly QualityGroup[];
     readonly career?: Link;
   };
   readonly writing: readonly Article[];
@@ -261,6 +283,26 @@ export const content = {
   about: {
     statement: 'I start with the person holding the phone. *Then* I build what lets a team ship for them.',
     body: 'Design and code at Gobelins, then eleven years of iOS, from three-person startups to scale-ups.',
+    groups: [
+      {
+        title: 'How I work',
+        items: [
+          { label: 'User first', text: 'I start from the person holding the phone, then I write the code.' },
+          { label: 'Fast, done properly', text: 'I ship quickly without breaking things: Aircall went live in three months.' },
+          { label: 'For the team', text: 'From three-person startups to a 650-person scale-up, I build what lets a team ship.' },
+          { label: "An athlete's discipline", text: 'Training for LA 2028 taught me to fall, get up and fix it properly.' },
+        ],
+      },
+      {
+        title: 'What I do',
+        items: [
+          { label: 'iOS', text: 'Swift 6, SwiftUI, Swift Concurrency, Combine.' },
+          { label: 'Architecture', text: 'Modular apps, one codebase for many products, type-safe navigation.' },
+          { label: 'From zero', text: 'First commit to a live app: VoIP over PJSIP, audio recording and playback.' },
+          { label: 'Full stack', text: 'Node.js, TypeScript, monorepos and AI-agent workflows.' },
+        ],
+      },
+    ],
     career: { label: 'Full career on LinkedIn ↗', href: profiles.linkedin },
   },
   writing: [

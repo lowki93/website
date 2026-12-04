@@ -1,4 +1,4 @@
-import type { Article, Content, Link, Project } from './content.ts';
+import type { Article, Content, Link, Photo, Project, QualityGroup } from './content.ts';
 
 export interface Page {
   // Path inside dist/, e.g. "index.html" or "projects/sorare/index.html".
@@ -58,6 +58,9 @@ const person = (content: Content) => ({
   jobTitle: content.person.jobTitle,
   ...(content.site.url === undefined ? {} : { url: content.site.url }),
   address: { '@type': 'PostalAddress', addressLocality: content.hero.place },
+  ...(content.about.photo === undefined || content.site.url === undefined
+    ? {}
+    : { image: new URL(`images/${content.about.photo.src}`, content.site.url).href }),
   knowsAbout: content.person.knowsAbout,
   sameAs: [content.profiles.linkedin, content.profiles.github, content.profiles.medium],
 });
@@ -157,6 +160,19 @@ const renderEmphasis = (statement: string) =>
 const renderArticle = (article: Article, content: Content) =>
   `<a href="${escapeHtml(article.href ?? content.profiles.medium)}" target="_blank" rel="noopener noreferrer"><span class="mono mut">${escapeHtml(content.sections.writing.source)} · ${escapeHtml(article.date)}</span>${escapeHtml(article.title)} ↗</a>`;
 
+const renderPhoto = (photo: Photo) =>
+  `<figure class="pic"><img src="images/${escapeHtml(photo.src)}" alt="${escapeHtml(photo.alt)}" width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async"></figure>`;
+
+const renderGroups = (groups: readonly QualityGroup[]) => {
+  const filled = groups.filter((group) => group.items.length > 0);
+  if (filled.length === 0) return '';
+  const lists = filled.map(
+    (group) =>
+      `<div><h3>${escapeHtml(group.title)}</h3><ul>${group.items.map((item) => `<li><b>${escapeHtml(item.label)}.</b> ${escapeHtml(item.text)}</li>`).join('')}</ul></div>`,
+  );
+  return `<div class="qs">${lists.join('')}</div>`;
+};
+
 const renderAbout = (content: Content) => {
   const { about } = content;
   const career = about.career === undefined ? '' : renderLink(about.career, 'u mono');
@@ -165,9 +181,15 @@ const renderAbout = (content: Content) => {
     '<section id="about" class="sec w">',
     renderSectionHead(content.sections.about.title, content.hero.place),
     '<div class="ab rv">',
+    about.photo === undefined ? '' : renderPhoto(about.photo),
+    '<div class="txt">',
     `<blockquote>${renderEmphasis(about.statement)}</blockquote>`,
-    `<div class="col"><p>${escapeHtml(about.body)}</p>${career}${reads}</div>`,
+    `<p>${escapeHtml(about.body)}</p>`,
+    renderGroups(about.groups),
+    career,
     '</div>',
+    '</div>',
+    reads,
     '</section>',
   ].join('\n');
 };

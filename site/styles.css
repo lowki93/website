@@ -70,14 +70,22 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 .pj .go{font-size:28px;text-align:right;transition:transform .25s}
 .pj:hover .go,.pj:focus-visible .go{transform:translateX(6px)}
 
-/* About, with the articles */
+/* About: photo, statement, how I work and what I do, then the articles */
 .ab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;padding-top:36px}
-.ab blockquote{grid-column:span 7;margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:500;font-size:36px;line-height:1.08;letter-spacing:-.03em}
+.pic{grid-column:span 4;align-self:start;margin:0;box-shadow:12px 12px 0 #ffb340}
+.pic img{display:block;width:100%;height:auto;aspect-ratio:4 / 5;object-fit:cover;filter:grayscale(1) contrast(1.05)}
+.ab .txt{grid-column:6 / span 7}
+.ab .txt:only-child{grid-column:1 / -1}
+.ab blockquote{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:500;font-size:36px;line-height:1.08;letter-spacing:-.03em}
 .ab blockquote em{font-style:normal;color:#ffb340}
-.ab .col{grid-column:9 / span 4;font-size:17px;line-height:1.6;color:#cfc7ba}
-.ab .col p{margin:0 0 12px}
-.reads{margin-top:20px;border-top:1px solid #2b2723}
-.reads a{display:block;padding:12px 0;border-bottom:1px solid #2b2723;text-decoration:none;color:#ede6da;font-weight:600;font-size:16px;line-height:1.35}
+.ab .txt>p{margin:20px 0 0;font-size:17px;line-height:1.6;color:#cfc7ba}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:28px 0 12px;padding-top:24px;border-top:1px solid #2b2723}
+.qs h3{margin:0 0 10px;font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#ffb340}
+.qs ul{margin:0;padding:0;list-style:none}
+.qs li{padding:8px 0;border-bottom:1px solid #2b2723;font-size:15px;line-height:1.5;color:#cfc7ba}
+.qs li b{color:#ede6da;font-weight:600}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin-top:36px;border-top:1px solid #2b2723}
+.reads a{display:block;padding:14px 0;border-bottom:1px solid #2b2723;text-decoration:none;color:#ede6da;font-weight:600;font-size:16px;line-height:1.35}
 .reads a:hover{color:#ffb340}
 .reads a .mono{display:block;margin-bottom:4px}
 
@@ -142,7 +150,7 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 .w{padding-left:20px;padding-right:20px}
 .intro b{font-size:64px}.intro{padding:24px}
 .nm{font-size:60px}.role{font-size:22px}.hd h2{font-size:40px}
-.role,.side,.hd h2,.hd .mono,.ab blockquote,.ab .col,.judo h2,.judo p,.ct .main,.alt,.cs .body,.cs aside,.cta h2,.cta .sm{grid-column:1 / -1}
+.role,.side,.hd h2,.hd .mono,.pic,.ab .txt,.judo h2,.judo p,.ct .main,.alt,.cs .body,.cs aside,.cta h2,.cta .sm{grid-column:1 / -1}
 .hd .mono{text-align:left}
 .mark span{display:none}
 .top nav a{padding:0 8px;font-size:12px}
@@ -153,6 +161,7 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 .pj .go{grid-row:1;grid-column:3;font-size:22px}
 .pj h3{font-size:26px}.pj .n{font-size:18px}
 .ab blockquote{font-size:26px}
+.pic{max-width:280px}.qs,.reads{grid-template-columns:minmax(0,1fr)}
 .judo{margin-top:64px}.judo h2{font-size:44px}.judo .w{padding-top:32px;padding-bottom:32px}
 .end{padding-top:64px}.end h2{font-size:44px}
 .ph{padding-top:24px}.ph h1{font-size:48px}.lead{font-size:21px}
