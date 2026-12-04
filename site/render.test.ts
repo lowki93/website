@@ -92,9 +92,9 @@ describe('pages', () => {
 });
 
 describe('document head', () => {
-  test('the home page is an English document titled for an iOS tech lead and product builder', () => {
+  test('the home page is an English document titled for an iOS and backend product builder', () => {
     expect(home).toContain('<html lang="en">');
-    expect(text(elements(home, 'title')[0]?.inner ?? '')).toBe('Kevin Budain — iOS Tech Lead & Product Builder');
+    expect(text(elements(home, 'title')[0]?.inner ?? '')).toBe('Kevin Budain — iOS & Backend Product Builder');
     expect(meta(home, 'name', 'description')).toContain('lead and product builder roles');
     expect(meta(home, 'property', 'og:type')).toBe('website');
     expect(meta(home, 'name', 'twitter:card')).toBe('summary');
@@ -160,7 +160,7 @@ describe('structured data', () => {
 
   test('a project page describes the work and its author', () => {
     const data = structuredData(sorare);
-    expect(data).toMatchObject({ '@type': 'CreativeWork', name: 'Fantasy sports, with cards you own', url: 'https://kevinbudain.fr/en/projects/sorare/' });
+    expect(data).toMatchObject({ '@type': 'CreativeWork', name: 'Fantasy sports with officially licensed cards', url: 'https://kevinbudain.fr/en/projects/sorare/' });
     expect(data.author).toMatchObject({ '@type': 'Person', name: 'Kevin Budain' });
   });
 
@@ -233,9 +233,9 @@ describe('home: work', () => {
 
   test('lists five numbered projects, the employer work first', () => {
     expect(rows.map((row) => text(elements(row.inner, 'h3')[0]?.inner ?? ''))).toEqual([
-      'Fantasy sports, with cards you own',
-      'A phone in your pocket',
-      'Voice, done right',
+      'Fantasy sports with officially licensed cards',
+      'The business phone system, in the cloud',
+      'Talk by voice, at your own pace',
       'swift-routing',
       'Harness',
     ]);
@@ -256,7 +256,7 @@ describe('home: work', () => {
 
   test('a row shows the meta line and the one-line summary only', () => {
     expect(text(rows[0]?.inner ?? '')).toContain('Product · at Sorare · 2024 — 26');
-    expect(text(rows[0]?.inner ?? '')).toContain('One iOS codebase for football, NBA and MLB, moved to Swift 6.');
+    expect(text(rows[0]?.inner ?? '')).toContain("Collect, play and win with officially licensed digital cards of the world's best football, NBA and MLB players.");
     expect(text(rows[3]?.inner ?? '')).toContain('Open source · 2025 — now');
     expect(text(rows[0]?.inner ?? '')).not.toContain(content.projects[0]?.lead ?? '');
   });
@@ -268,7 +268,7 @@ describe('home: about, writing and judo', () => {
   test('about holds the two-part statement, the background, the career link and both articles', () => {
     expect(text(about)).toContain(content.about.body);
     expect(text(elements(about, 'blockquote')[0]?.inner ?? '')).toBe(
-      'I start with the person holding the phone. Then I build what lets a team ship for them.',
+      'I always start from what users need. Then I give the team what it takes to deliver it.',
     );
     expect(about).toContain('<em>Then</em>');
     expect(links(about)).toEqual([
@@ -282,7 +282,7 @@ describe('home: about, writing and judo', () => {
     const groups = about.match(/<div class="qs">([\s\S]*?)<\/ul><\/div><\/div>/)?.[0] ?? '';
     expect(elements(groups, 'h3').map((heading) => text(heading.inner))).toEqual(['How I work', 'What I do']);
     expect(elements(groups, 'li')).toHaveLength(8);
-    expect(text(groups)).toContain('User first. I start from the person holding the phone, then I write the code.');
+    expect(text(groups)).toContain('Close to product. I work hand in hand with design and product, not just with the code.');
     expect(text(groups)).toContain('iOS. Swift 6, SwiftUI, Swift Concurrency, Combine.');
   });
 
@@ -318,7 +318,7 @@ describe('home: about, writing and judo', () => {
   test('judo reads "Road to LA 2028."', () => {
     const judo = sectionOf(home, 'judo');
     expect(text(elements(judo, 'h2')[0]?.inner ?? '')).toBe('Road to LA 2028.');
-    expect(text(judo)).toContain('fall, get up, fix it properly.');
+    expect(text(judo)).toContain('you fall, you get back up, you adjust.');
   });
 });
 
@@ -334,11 +334,11 @@ describe('home: contact and footer', () => {
 
   test('offers short consulting second, with its three offers', () => {
     const consulting = contact.match(/<div class="alt">([\s\S]*?)<\/div>/)?.[1] ?? '';
-    expect(text(elements(consulting, 'h3')[0]?.inner ?? '')).toBe('Short iOS consulting');
+    expect(text(elements(consulting, 'h3')[0]?.inner ?? '')).toBe('Short iOS & backend consulting');
     expect(elements(consulting, 'li').map((item) => text(item.inner))).toEqual([
-      'Architecture audit',
+      'Architecture audit, from app to API',
       'Swift 6 & SwiftUI migration',
-      'Navigation with swift-routing',
+      'MVP launch, from app to backend',
     ]);
     expect(links(consulting)).toEqual([['Ask about consulting →', content.profiles.linkedin]]);
     expect(contact.indexOf('class="alt"')).toBeGreaterThan(contact.indexOf('<h2>'));
@@ -363,18 +363,19 @@ describe('home: contact and footer', () => {
 
 describe('project page', () => {
   test('has the project title as its only h1, with its number, meta line and lead', () => {
-    expect(elements(sorare, 'h1').map((heading) => text(heading.inner))).toEqual(['Fantasy sports, with cards you own']);
+    expect(elements(sorare, 'h1').map((heading) => text(heading.inner))).toEqual(['Fantasy sports with officially licensed cards']);
     expect(text(sorare)).toContain('01 · Product · at Sorare · 2024 — 26');
     expect(text(sorare)).toContain(content.projects[0]?.lead ?? 'missing');
   });
 
-  test('tells the challenge and what Kevin did', () => {
+  test('tells the challenge and what Kevin brought', () => {
     const body = sorare.match(/<div class="body">([\s\S]*?)<\/div>/)?.[1] ?? '';
-    expect(elements(body, 'h2').map((heading) => text(heading.inner))).toEqual(['The challenge', 'What I did']);
+    expect(elements(body, 'h2').map((heading) => text(heading.inner))).toEqual(['The challenge', 'What I brought']);
     expect(elements(body, 'li').map((item) => text(item.inner))).toEqual([
-      'Rebuilt the architecture so one codebase serves every sport.',
-      'Moved the app to Swift 6.',
-      'Rewrote its navigation, the need that later became swift-routing.',
+      'Migrated the app to Swift 6 and Swift Concurrency.',
+      'Shared the code: one codebase for all three sports.',
+      'The architecture kept the product from navigating the way it wanted: I rebuilt navigation from scratch, and that became swift-routing.',
+      'Moved the architecture to DDD (domain-driven design).',
     ]);
   });
 
@@ -396,7 +397,7 @@ describe('project page', () => {
     expect(links(swiftRouting.match(/<aside>([\s\S]*?)<\/aside>/)?.[1] ?? '')).toEqual([
       ['GitHub ↗', 'https://github.com/lowki93/swift-routing'],
       ['The story ↗', content.profiles.medium],
-      ['Fantasy sports, with cards you own →', '../sorare/'],
+      ['Fantasy sports with officially licensed cards →', '../sorare/'],
     ]);
   });
 
@@ -412,7 +413,7 @@ describe('project page', () => {
   test('links to the next project, and the last one back to the first', () => {
     const next = (html: string) => elements(html, 'a').find((link) => link.attributes.class === 'next w');
     expect(next(sorare)?.attributes.href).toBe('../aircall/');
-    expect(text(next(sorare)?.inner ?? '')).toBe('Next projectA phone in your pocket →');
+    expect(text(next(sorare)?.inner ?? '')).toBe('Next projectThe business phone system, in the cloud →');
     expect(next(projectPages.at(-1) ?? '')?.attributes.href).toBe('../sorare/');
   });
 
