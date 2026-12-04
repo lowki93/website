@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { content } from './content.ts';
 import type { Content } from './content.ts';
-import { render } from './render.ts';
+import { pages, render, renderProject } from './render.ts';
 
 interface Element {
   readonly tag: string;
@@ -25,6 +25,7 @@ const voidElements = (html: string, tag: string): readonly Record<string, string
 
 const text = (html: string) =>
   html
+    .replace(/<script[\s\S]*?<\/script>/g, '')
     .replace(/<[^>]*>/g, '')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
@@ -34,250 +35,436 @@ const text = (html: string) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-const sectionOf = (html: string, id: string) => {
-  const match = html.match(new RegExp(`<section[^>]*id="${id}"[^>]*>([\\s\\S]*?)</section>`));
-  return match?.[1] ?? '';
-};
+const sectionOf = (html: string, id: string) => html.match(new RegExp(`<section[^>]*id="${id}"[^>]*>([\\s\\S]*?)</section>`))?.[1] ?? '';
 
 const meta = (html: string, key: 'name' | 'property', value: string) =>
   voidElements(html, 'meta').find((attributes) => attributes[key] === value)?.content;
 
-const page = render(content);
+const canonical = (html: string) => voidElements(html, 'link').find((attributes) => attributes.rel === 'canonical')?.href;
 
-describe('document head', () => {
-  test('is an English document titled for a product builder and iOS tech lead', () => {
-    expect(page).toContain('<html lang="en">');
-    expect(text(elements(page, 'title')[0]?.inner ?? '')).toBe('Kevin Budain — Product Builder & iOS Tech Lead');
-  });
+const structuredData = (html: string) => {
+  const blocks = elements(html, 'script').filter((script) => script.attributes.type === 'application/ld+json');
+  expect(blocks).toHaveLength(1);
+  return JSON.parse(blocks[0]?.inner ?? '{}') as Record<string, unknown>;
+};
 
-  test('describes Kevin for search engines and link previews', () => {
-    expect(meta(page, 'name', 'description')).toContain('product builder');
-    expect(meta(page, 'property', 'og:title')).toBe('Kevin Budain — Product Builder &amp; iOS Tech Lead');
-    expect(meta(page, 'property', 'og:description')).toContain('product builder');
-    expect(meta(page, 'property', 'og:type')).toBe('website');
-    expect(meta(page, 'name', 'twitter:card')).toBe('summary');
-  });
+const links = (html: string) => elements(html, 'a').map((link) => [text(link.inner), link.attributes.href]);
 
-  test('declares kevinbudain.fr as the canonical URL', () => {
-    const canonical = voidElements(page, 'link').find((attributes) => attributes.rel === 'canonical');
-    expect(canonical?.href).toBe('https://kevinbudain.fr/');
-    expect(meta(page, 'property', 'og:url')).toBe('https://kevinbudain.fr/');
-  });
+const home = render(content);
+const projectPages = content.projects.map((_, index) => renderProject(content, index));
+const sorare = renderProject(content, 0);
+const swiftRouting = renderProject(content, 3);
+const allPages = [home, ...projectPages];
 
-  test('forbids scripts and third-party origins through a content security policy', () => {
-    const policy = meta(page, 'http-equiv' as 'name', 'Content-Security-Policy') ?? '';
-    expect(policy).toContain("script-src 'none'");
-    expect(policy).not.toMatch(/https?:/);
-  });
-
-  test('links the stylesheet by a relative path', () => {
-    const stylesheet = voidElements(page, 'link').find((attributes) => attributes.rel === 'stylesheet');
-    expect(stylesheet?.href).toBe('styles.css');
-  });
-
-  test('ships no script element and no style attribute', () => {
-    expect(page).not.toMatch(/<script/i);
-    expect(page).not.toMatch(/\sstyle=/i);
-  });
-});
-
-describe('hero and navigation', () => {
-  test('has exactly one h1 reading "Product builder." with the eyebrow and subline', () => {
-    const headings = elements(page, 'h1');
-    expect(headings).toHaveLength(1);
-    expect(text(headings[0]?.inner ?? '')).toBe('Product builder.');
-    expect(text(page)).toContain('Kevin Budain · Paris');
-    expect(text(page)).toContain(content.hero.subline);
-  });
-
-  test('primary button scrolls to the projects and secondary opens GitHub', () => {
-    const links = elements(page, 'a');
-    const primary = links.find((link) => text(link.inner).startsWith('See my projects'));
-    const secondary = links.find((link) => text(link.inner) === 'GitHub ↗' && link.attributes.href === 'https://github.com/lowki93');
-    expect(primary?.attributes.href).toBe('#projects');
-    expect(secondary).toBeDefined();
-  });
-
-  test('top bar lists Projects, About, Writing and Contact anchors', () => {
-    const nav = elements(page, 'nav')[0]?.inner ?? '';
-    const links = elements(nav, 'a').map((link) => [text(link.inner), link.attributes.href]);
-    expect(links).toEqual([
-      ['01Projects', '#projects'],
-      ['02About', '#about'],
-      ['03Writing', '#writing'],
-      ['04Contact', '#contact'],
+describe('pages', () => {
+  test('are the home page and one page per project, each in its own folder', () => {
+    expect(pages(content).map((page) => page.path)).toEqual([
+      'index.html',
+      'projects/sorare/index.html',
+      'projects/aircall/index.html',
+      'projects/async/index.html',
+      'projects/swift-routing/index.html',
+      'projects/harness/index.html',
     ]);
   });
 
-  test('hides decorative elements from assistive technology', () => {
-    expect(page).toMatch(/<div class="intro" aria-hidden="true">/);
-    expect(page).toMatch(/<svg class="stamp"[^>]*aria-hidden="true"/);
+  test('project slugs are unique and safe in a URL', () => {
+    const slugs = content.projects.map((project) => project.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    slugs.forEach((slug) => expect(slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/));
   });
 });
 
-describe('sections', () => {
-  test('appear in the order hero, projects, about, writing, judo, contact, footer', () => {
-    const order = ['class="hero w"', 'id="projects"', 'id="about"', 'id="writing"', 'id="judo"', 'id="contact"', 'class="foot'].map((marker) =>
-      page.indexOf(marker),
-    );
+describe('document head', () => {
+  test('the home page is an English document titled for an iOS tech lead and product builder', () => {
+    expect(home).toContain('<html lang="en">');
+    expect(text(elements(home, 'title')[0]?.inner ?? '')).toBe('Kevin Budain — iOS Tech Lead & Product Builder');
+    expect(meta(home, 'name', 'description')).toContain('lead and product builder roles');
+    expect(meta(home, 'property', 'og:type')).toBe('website');
+    expect(meta(home, 'name', 'twitter:card')).toBe('summary');
+  });
+
+  test('a project page has its own title, description and article type', () => {
+    expect(text(elements(sorare, 'title')[0]?.inner ?? '')).toBe('Sorare iOS: one codebase for every sport — Kevin Budain');
+    expect(meta(sorare, 'name', 'description')).toBe(content.projects[0]?.seo.description.replaceAll("'", '&#39;'));
+    expect(meta(sorare, 'property', 'og:type')).toBe('article');
+  });
+
+  test('every page declares its own canonical URL on kevinbudain.fr', () => {
+    expect(canonical(home)).toBe('https://kevinbudain.fr/');
+    expect(meta(home, 'property', 'og:url')).toBe('https://kevinbudain.fr/');
+    expect(canonical(sorare)).toBe('https://kevinbudain.fr/projects/sorare/');
+    expect(meta(sorare, 'property', 'og:url')).toBe('https://kevinbudain.fr/projects/sorare/');
+  });
+
+  test('without a site URL no page declares a canonical URL', () => {
+    const withoutUrl: Content = { ...content, site: { title: 'T', description: 'D' } };
+    [render(withoutUrl), renderProject(withoutUrl, 0)].forEach((html) => {
+      expect(canonical(html)).toBeUndefined();
+      expect(meta(html, 'property', 'og:url')).toBeUndefined();
+    });
+  });
+
+  test('forbids scripts and third-party origins through a content security policy', () => {
+    allPages.forEach((html) => {
+      const policy = meta(html, 'http-equiv' as 'name', 'Content-Security-Policy') ?? '';
+      expect(policy).toContain("script-src 'none'");
+      expect(policy).not.toMatch(/https?:/);
+    });
+  });
+
+  test('links the stylesheet by a relative path from each page', () => {
+    const stylesheet = (html: string) => voidElements(html, 'link').find((attributes) => attributes.rel === 'stylesheet')?.href;
+    expect(stylesheet(home)).toBe('styles.css');
+    expect(stylesheet(sorare)).toBe('../../styles.css');
+  });
+
+  test('ships no executable script and no style attribute', () => {
+    allPages.forEach((html) => {
+      voidElements(html, 'script').forEach((script) => expect(script.type).toBe('application/ld+json'));
+      expect(html).not.toMatch(/\sstyle=/i);
+    });
+  });
+});
+
+describe('structured data', () => {
+  test('the home page describes Kevin as a person with his profiles', () => {
+    const data = structuredData(home);
+    expect(data['@type']).toBe('ProfilePage');
+    expect(data.mainEntity).toMatchObject({
+      '@type': 'Person',
+      name: 'Kevin Budain',
+      jobTitle: 'iOS Tech Lead',
+      url: 'https://kevinbudain.fr/',
+      sameAs: [content.profiles.linkedin, content.profiles.github, content.profiles.medium],
+    });
+  });
+
+  test('a project page describes the work and its author', () => {
+    const data = structuredData(sorare);
+    expect(data).toMatchObject({ '@type': 'CreativeWork', name: 'Fantasy sports, with cards you own', url: 'https://kevinbudain.fr/projects/sorare/' });
+    expect(data.author).toMatchObject({ '@type': 'Person', name: 'Kevin Budain' });
+  });
+
+  test('an open-source project is source code with its repository', () => {
+    expect(structuredData(swiftRouting)).toMatchObject({
+      '@type': 'SoftwareSourceCode',
+      codeRepository: 'https://github.com/lowki93/swift-routing',
+    });
+  });
+
+  test('text cannot close the data block', () => {
+    const hostile: Content = { ...content, person: { ...content.person, name: '</script><script>alert(1)</script>' } };
+    const html = render(hostile);
+    expect(html).not.toContain('<script>alert(1)');
+    expect((structuredData(html).mainEntity as { name: string }).name).toBe('</script><script>alert(1)</script>');
+  });
+});
+
+describe('home: hero and navigation', () => {
+  test('has exactly one h1 reading "Product builder." with the status badge and subline', () => {
+    const headings = elements(home, 'h1');
+    expect(headings).toHaveLength(1);
+    expect(text(headings[0]?.inner ?? '')).toBe('Product builder.');
+    expect(text(home)).toContain('Open to lead & product builder roles');
+    expect(text(home)).toContain(content.hero.subline);
+  });
+
+  test('the main button leads to contact and the secondary link to the work', () => {
+    const hero = home.match(/<section class="hero w">([\s\S]*?)<\/section>/)?.[1] ?? '';
+    expect(links(hero)).toEqual([
+      ["Hiring? Let's talk →", '#contact'],
+      ['See my work ↓', '#work'],
+    ]);
+  });
+
+  test('top bar lists Work, About and Contact', () => {
+    expect(links(elements(home, 'nav')[0]?.inner ?? '')).toEqual([
+      ['Work', '#work'],
+      ['About', '#about'],
+      ['Contact', '#contact'],
+    ]);
+  });
+
+  test('hides the intro curtain from assistive technology', () => {
+    expect(home).toMatch(/<div class="intro" aria-hidden="true">/);
+  });
+
+  test('sections appear in the order hero, work, about, judo, contact, footer', () => {
+    const order = ['class="hero w"', 'id="work"', 'id="about"', 'id="judo"', 'id="contact"', 'class="foot'].map((marker) => home.indexOf(marker));
     expect(order.every((position) => position >= 0)).toBe(true);
     expect(order).toEqual([...order].sort((first, second) => first - second));
   });
 
   test('has no timeline or stats markup', () => {
-    expect(page).not.toMatch(/timeline|stats/i);
+    allPages.forEach((html) => expect(html).not.toMatch(/timeline|stats/i));
   });
 
-  test('goes from h1 to h2 to h3 without skipping a level', () => {
-    const levels = [...page.matchAll(/<h([1-6])[\s>]/g)].map((match) => Number(match[1]));
-    expect(levels[0]).toBe(1);
-    levels.slice(1).forEach((level, index) => expect(level - (levels[index] ?? 0)).toBeLessThanOrEqual(1));
+  test('every page goes from h1 down without skipping a level', () => {
+    allPages.forEach((html) => {
+      const levels = [...html.matchAll(/<h([1-6])[\s>]/g)].map((match) => Number(match[1]));
+      expect(levels[0]).toBe(1);
+      expect(levels.filter((level) => level === 1)).toHaveLength(1);
+      levels.slice(1).forEach((level, index) => expect(level - (levels[index] ?? 0)).toBeLessThanOrEqual(1));
+    });
   });
 });
 
-describe('projects', () => {
-  const projects = elements(sectionOf(page, 'projects'), 'article');
+describe('home: work', () => {
+  const rows = elements(sectionOf(home, 'work'), 'a');
 
-  test('lists five numbered projects in the approved order', () => {
-    expect(projects.map((project) => text(elements(project.inner, 'h3')[0]?.inner ?? ''))).toEqual([
-      'swift-routing',
-      'Harness',
+  test('lists five numbered projects, the employer work first', () => {
+    expect(rows.map((row) => text(elements(row.inner, 'h3')[0]?.inner ?? ''))).toEqual([
       'Fantasy sports, with cards you own',
       'A phone in your pocket',
       'Voice, done right',
+      'swift-routing',
+      'Harness',
     ]);
-    expect(projects.map((project) => text(elements(project.inner, 'span')[0]?.inner ?? ''))).toEqual(['01', '02', '03', '04', '05']);
+    expect(rows.map((row) => text(elements(row.inner, 'span')[0]?.inner ?? ''))).toEqual(['01', '02', '03', '04', '05']);
+    expect(text(sectionOf(home, 'work'))).toContain('5 projects');
   });
 
-  test('shows kind, context and years in the meta line', () => {
-    expect(text(projects[0]?.inner ?? '')).toContain('Open source · 2025 — now');
-    expect(text(projects[2]?.inner ?? '')).toContain('Product · at Sorare · 2024 — 26');
-  });
-
-  test('shows the description and tags of a project', () => {
-    const sorare = projects[2]?.inner ?? '';
-    expect(text(sorare)).toContain('rewrote its navigation.');
-    expect(elements(sorare, 'span').filter((span) => span.attributes.class === 'tg').map((tag) => tag.inner)).toEqual([
-      'Fantasy sports',
-      'NFT cards',
-      'Swift 6',
+  test('each whole row links to its project page by a relative path', () => {
+    expect(rows.map((row) => row.attributes.href)).toEqual([
+      'projects/sorare/',
+      'projects/aircall/',
+      'projects/async/',
+      'projects/swift-routing/',
+      'projects/harness/',
     ]);
+    rows.forEach((row) => expect(row.attributes.target).toBeUndefined());
   });
 
-  test('swift-routing links to its repository and its story on the Medium profile', () => {
-    const links = elements(projects[0]?.inner ?? '', 'a').map((link) => [text(link.inner), link.attributes.href]);
-    expect(links).toEqual([
-      ['GitHub ↗', 'https://github.com/lowki93/swift-routing'],
-      ['The story ↗', 'https://medium.com/@budainkevin'],
-    ]);
-  });
-
-  test('Harness links to its repository', () => {
-    const links = elements(projects[1]?.inner ?? '', 'a').map((link) => link.attributes.href);
-    expect(links).toEqual(['https://github.com/lowki93/Harness']);
-  });
-
-  test('a project without links shows no link row', () => {
-    expect(elements(projects[2]?.inner ?? '', 'a')).toHaveLength(0);
+  test('a row shows the meta line and the one-line summary only', () => {
+    expect(text(rows[0]?.inner ?? '')).toContain('Product · at Sorare · 2024 — 26');
+    expect(text(rows[0]?.inner ?? '')).toContain('One iOS codebase for football, NBA and MLB, moved to Swift 6.');
+    expect(text(rows[3]?.inner ?? '')).toContain('Open source · 2025 — now');
+    expect(text(rows[0]?.inner ?? '')).not.toContain(content.projects[0]?.lead ?? '');
   });
 });
 
-describe('about, writing and judo', () => {
-  test('about holds the two-part statement and the career link', () => {
-    const about = sectionOf(page, 'about');
+describe('home: about, writing and judo', () => {
+  const about = sectionOf(home, 'about');
+
+  test('about holds the two-part statement, the background, the career link and both articles', () => {
+    expect(text(about)).toContain(content.about.body);
     expect(text(elements(about, 'blockquote')[0]?.inner ?? '')).toBe(
       'I start with the person holding the phone. Then I build what lets a team ship for them.',
     );
     expect(about).toContain('<em>Then</em>');
-    expect(elements(about, 'a').map((link) => [text(link.inner), link.attributes.href])).toEqual([
-      ['Full career on LinkedIn ↗', 'https://www.linkedin.com/in/kevin-budain/'],
+    expect(links(about)).toEqual([
+      ['Full career on LinkedIn ↗', content.profiles.linkedin],
+      ['Medium · Mar 2026Stop Fighting SwiftUI Navigation: A Type-Safe Approach with swift-routing ↗', content.profiles.medium],
+      ['Medium · Mar 2026Two-Way Navigation in SwiftUI: The RouteContext Pattern ↗', content.profiles.medium],
     ]);
   });
 
-  test('writing lists both articles linking to the Medium profile', () => {
-    const articles = elements(sectionOf(page, 'writing'), 'a');
-    expect(articles.map((article) => text(elements(article.inner, 'h3')[0]?.inner ?? ''))).toEqual([
-      'Stop Fighting SwiftUI Navigation: A Type-Safe Approach with swift-routing',
-      'Two-Way Navigation in SwiftUI: The RouteContext Pattern',
-    ]);
-    expect(articles.map((article) => article.attributes.href)).toEqual(['https://medium.com/@budainkevin', 'https://medium.com/@budainkevin']);
-    expect(text(articles[0]?.inner ?? '')).toContain('Medium · Mar 2026');
+  test('says how Kevin works and what he does, in two titled lists', () => {
+    const groups = about.match(/<div class="qs">([\s\S]*?)<\/ul><\/div><\/div>/)?.[0] ?? '';
+    expect(elements(groups, 'h3').map((heading) => text(heading.inner))).toEqual(['How I work', 'What I do']);
+    expect(elements(groups, 'li')).toHaveLength(8);
+    expect(text(groups)).toContain('User first. I start from the person holding the phone, then I write the code.');
+    expect(text(groups)).toContain('iOS. Swift 6, SwiftUI, Swift Concurrency, Combine.');
+  });
+
+  test('a group without items is hidden, and no groups means no lists', () => {
+    const emptyOne = render({ ...content, about: { ...content.about, groups: [{ title: 'Empty', items: [] }, ...content.about.groups] } });
+    expect(text(sectionOf(emptyOne, 'about'))).not.toContain('Empty');
+    expect(render({ ...content, about: { ...content.about, groups: [] } })).not.toContain('class="qs"');
+  });
+
+  test('without a photo there is no image', () => {
+    expect(about).not.toContain('<img');
+  });
+
+  test('a photo is shown with its description and size, from the images folder', () => {
+    const photo = { src: 'kevin.jpg', alt: 'Kevin Budain, smiling', width: 800, height: 1000 };
+    const html = render({ ...content, about: { ...content.about, photo } });
+    const image = voidElements(sectionOf(html, 'about'), 'img')[0];
+    expect(image).toMatchObject({ src: 'images/kevin.jpg', alt: 'Kevin Budain, smiling', width: '800', height: '1000' });
+    expect((structuredData(html).mainEntity as { image: string }).image).toBe('https://kevinbudain.fr/images/kevin.jpg');
   });
 
   test('an article with its own address links there instead of the Medium profile', () => {
-    const withAddress: Content = {
-      ...content,
-      writing: [{ date: 'Mar 2026', title: 'Own address', href: 'https://medium.com/@budainkevin/own-address' }],
-    };
-    const href = elements(sectionOf(render(withAddress), 'writing'), 'a')[0]?.attributes.href;
-    expect(href).toBe('https://medium.com/@budainkevin/own-address');
+    const withAddress: Content = { ...content, writing: [{ date: 'Mar 2026', title: 'Own', href: 'https://medium.com/@budainkevin/own' }] };
+    expect(elements(sectionOf(render(withAddress), 'about'), 'a').map((link) => link.attributes.href)).toContain('https://medium.com/@budainkevin/own');
   });
 
-  test('judo reads "Road to LA 2028." and hides the decorative outline in both variants', () => {
-    const judo = sectionOf(page, 'judo');
+  test('without articles there is no reading list', () => {
+    expect(render({ ...content, writing: [] })).not.toContain('class="reads"');
+  });
+
+  test('judo reads "Road to LA 2028."', () => {
+    const judo = sectionOf(home, 'judo');
     expect(text(elements(judo, 'h2')[0]?.inner ?? '')).toBe('Road to LA 2028.');
     expect(text(judo)).toContain('fall, get up, fix it properly.');
-    const outline = judo.match(/<span class="yr" aria-hidden="true">([\s\S]*?)<\/span><\/span>/)?.[1] ?? '';
-    expect(outline).toContain('<span class="yr-d">LA 2028');
-    expect(outline).toContain('<span class="yr-m">LA28');
   });
 });
 
-describe('contact and footer', () => {
-  const contact = sectionOf(page, 'contact');
+describe('home: contact and footer', () => {
+  const contact = sectionOf(home, 'contact');
 
-  test('states the open roles and leads with a call to action to LinkedIn', () => {
-    expect(text(contact)).toContain('Open to Tech Lead & Head of Mobile roles');
+  test('states the open roles and leads with hiring, to LinkedIn', () => {
+    expect(text(contact)).toContain('Open to lead & product builder roles');
     const cta = elements(elements(contact, 'h2')[0]?.inner ?? '', 'a')[0];
-    expect(text(cta?.inner ?? '')).toBe('Got a product to build? →');
-    expect(cta?.attributes.href).toBe('https://www.linkedin.com/in/kevin-budain/');
+    expect(text(cta?.inner ?? '')).toBe("Hiring a product builder? Let's talk →");
+    expect(cta?.attributes.href).toBe(content.profiles.linkedin);
+  });
+
+  test('offers short consulting second, with its three offers', () => {
+    const consulting = contact.match(/<div class="alt">([\s\S]*?)<\/div>/)?.[1] ?? '';
+    expect(text(elements(consulting, 'h3')[0]?.inner ?? '')).toBe('Short iOS consulting');
+    expect(elements(consulting, 'li').map((item) => text(item.inner))).toEqual([
+      'Architecture audit',
+      'Swift 6 & SwiftUI migration',
+      'Navigation with swift-routing',
+    ]);
+    expect(links(consulting)).toEqual([['Ask about consulting →', content.profiles.linkedin]]);
+    expect(contact.indexOf('class="alt"')).toBeGreaterThan(contact.indexOf('<h2>'));
   });
 
   test('lists LinkedIn, GitHub and Medium', () => {
-    const list = page.match(/<div class="links mono">([\s\S]*?)<\/div>/)?.[1] ?? '';
-    expect(elements(list, 'a').map((link) => [text(link.inner), link.attributes.href])).toEqual([
-      ['LinkedIn ↗', 'https://www.linkedin.com/in/kevin-budain/'],
-      ['GitHub ↗', 'https://github.com/lowki93'],
-      ['Medium ↗', 'https://medium.com/@budainkevin'],
+    const list = home.match(/<div class="links mono">([\s\S]*?)<\/div>/)?.[1] ?? '';
+    expect(links(list)).toEqual([
+      ['LinkedIn ↗', content.profiles.linkedin],
+      ['GitHub ↗', content.profiles.github],
+      ['Medium ↗', content.profiles.medium],
     ]);
   });
 
-  test('footer shows the copyright and the city', () => {
-    const footer = page.match(/<footer class="foot[^"]*">([\s\S]*?)<\/footer>/)?.[1] ?? '';
-    expect(text(footer)).toBe('© 2026 Kevin BudainParis');
+  test('footer shows the copyright and the city on every page', () => {
+    allPages.forEach((html) => {
+      const footer = html.match(/<footer class="foot[^"]*">([\s\S]*?)<\/footer>/)?.[1] ?? '';
+      expect(text(footer)).toBe('© 2026 Kevin BudainParis');
+    });
+  });
+});
+
+describe('project page', () => {
+  test('has the project title as its only h1, with its number, meta line and lead', () => {
+    expect(elements(sorare, 'h1').map((heading) => text(heading.inner))).toEqual(['Fantasy sports, with cards you own']);
+    expect(text(sorare)).toContain('01 · Product · at Sorare · 2024 — 26');
+    expect(text(sorare)).toContain(content.projects[0]?.lead ?? 'missing');
+  });
+
+  test('tells the challenge and what Kevin did', () => {
+    const body = sorare.match(/<div class="body">([\s\S]*?)<\/div>/)?.[1] ?? '';
+    expect(elements(body, 'h2').map((heading) => text(heading.inner))).toEqual(['The challenge', 'What I did']);
+    expect(elements(body, 'li').map((item) => text(item.inner))).toEqual([
+      'Rebuilt the architecture so one codebase serves every sport.',
+      'Moved the app to Swift 6.',
+      'Rewrote its navigation, the need that later became swift-routing.',
+    ]);
+  });
+
+  test('shows results only when there are some', () => {
+    expect(text(sorare)).not.toContain('Results');
+    const projects = content.projects.map((project, index) => (index === 0 ? { ...project, results: ['Crash-free sessions up to 99.9%.'] } : project));
+    const html = renderProject({ ...content, projects }, 0);
+    expect(text(html)).toContain('Results Crash-free sessions up to 99.9%.');
+  });
+
+  test('lists context, years, keywords and the related project', () => {
+    const facts = elements(sorare.match(/<dl[^>]*>([\s\S]*?)<\/dl>/)?.[0] ?? '', 'dt').map((term) => text(term.inner));
+    expect(facts).toEqual(['Context', 'Years', 'Keywords', 'Related']);
+    expect(text(sorare)).toContain('Fantasy sports · Digital collectibles · Swift 6');
+    expect(links(sorare.match(/<aside>([\s\S]*?)<\/aside>/)?.[1] ?? '')).toEqual([['swift-routing →', '../swift-routing/']]);
+  });
+
+  test('an open-source project lists its links', () => {
+    expect(links(swiftRouting.match(/<aside>([\s\S]*?)<\/aside>/)?.[1] ?? '')).toEqual([
+      ['GitHub ↗', 'https://github.com/lowki93/swift-routing'],
+      ['The story ↗', content.profiles.medium],
+      ['Fantasy sports, with cards you own →', '../sorare/'],
+    ]);
+  });
+
+  test('ends with hiring first, consulting second', () => {
+    const cta = sorare.match(/<section class="cta">([\s\S]*?)<\/section>/)?.[1] ?? '';
+    expect(links(cta)).toEqual([
+      ["Hiring someone who ships like this? Let's talk →", content.profiles.linkedin],
+      ['Ask about consulting →', content.profiles.linkedin],
+    ]);
+    expect(text(cta)).toContain('Same problem on your app?');
+  });
+
+  test('links to the next project, and the last one back to the first', () => {
+    const next = (html: string) => elements(html, 'a').find((link) => link.attributes.class === 'next w');
+    expect(next(sorare)?.attributes.href).toBe('../aircall/');
+    expect(text(next(sorare)?.inner ?? '')).toBe('Next projectA phone in your pocket →');
+    expect(next(projectPages.at(-1) ?? '')?.attributes.href).toBe('../sorare/');
+  });
+
+  test('top bar and back link lead to the home page sections', () => {
+    expect(links(elements(sorare, 'nav')[0]?.inner ?? '')).toEqual([
+      ['Work', '../../#work'],
+      ['About', '../../#about'],
+      ['Contact', '../../#contact'],
+    ]);
+    expect(links(sorare)).toContainEqual(['← All work', '../../#work']);
+    expect(elements(sorare, 'a').find((link) => link.attributes.class === 'mark')?.attributes.href).toBe('../../');
+  });
+
+  test('has no intro curtain', () => {
+    projectPages.forEach((html) => expect(html).not.toContain('class="intro"'));
+  });
+
+  test('throws for a project that does not exist', () => {
+    expect(() => renderProject(content, content.projects.length)).toThrow(RangeError);
   });
 });
 
 describe('links', () => {
-  const links = elements(page, 'a');
-
   test('every external link opens in a new tab with noopener', () => {
-    const external = links.filter((link) => /^https?:/.test(link.attributes.href ?? ''));
-    expect(external.length).toBeGreaterThan(8);
-    external.forEach((link) => {
-      expect(link.attributes.target).toBe('_blank');
-      expect(link.attributes.rel).toBe('noopener noreferrer');
+    allPages.forEach((html) => {
+      const external = elements(html, 'a').filter((link) => /^https?:/.test(link.attributes.href ?? ''));
+      expect(external.length).toBeGreaterThan(1);
+      external.forEach((link) => {
+        expect(link.attributes.target).toBe('_blank');
+        expect(link.attributes.rel).toBe('noopener noreferrer');
+      });
     });
   });
 
-  test('internal anchors have neither target nor rel', () => {
-    const internal = links.filter((link) => (link.attributes.href ?? '').startsWith('#'));
-    expect(internal.length).toBeGreaterThan(4);
-    internal.forEach((link) => {
-      expect(link.attributes.target).toBeUndefined();
-      expect(link.attributes.rel).toBeUndefined();
+  test('internal links have neither target nor rel and never start with a slash', () => {
+    allPages.forEach((html) => {
+      const internal = elements(html, 'a').filter((link) => !/^(https?:|mailto:)/.test(link.attributes.href ?? ''));
+      expect(internal.length).toBeGreaterThan(3);
+      internal.forEach((link) => {
+        expect(link.attributes.target).toBeUndefined();
+        expect(link.attributes.rel).toBeUndefined();
+        expect(link.attributes.href).not.toMatch(/^\//);
+      });
     });
   });
 
-  test('every internal anchor points at an element of the page', () => {
-    const internal = links.map((link) => link.attributes.href ?? '').filter((href) => href.startsWith('#'));
-    internal.forEach((href) => expect(page).toContain(`id="${href.slice(1)}"`));
+  test('every anchor on the home page points at an element of the page', () => {
+    elements(home, 'a')
+      .map((link) => link.attributes.href ?? '')
+      .filter((href) => href.startsWith('#'))
+      .forEach((href) => expect(home).toContain(`id="${href.slice(1)}"`));
+  });
+
+  test('every link from a project page to a page of the site points at a built page', () => {
+    const built = new Set(pages(content).map((page) => page.path));
+    projectPages.forEach((html) => {
+      elements(html, 'a')
+        .map((link) => link.attributes.href ?? '')
+        .filter((href) => href.startsWith('../'))
+        .map((href) => new URL(href, 'https://site.test/projects/x/'))
+        .forEach((url) => {
+          const path = `${url.pathname.slice(1)}index.html`;
+          expect(built.has(path)).toBe(true);
+          if (url.hash !== '') expect(home).toContain(`id="${url.hash.slice(1)}"`);
+        });
+    });
   });
 });
 
 describe('placeholders', () => {
   test('rendered text never contains a bracketed placeholder', () => {
-    expect(text(page)).not.toMatch(/\[[^\]]*\]/);
+    allPages.forEach((html) => expect(text(html)).not.toMatch(/\[[^\]]*\]/));
   });
 });
 
@@ -288,15 +475,28 @@ describe('content as the single source', () => {
     expect(text(render(changed))).not.toContain(content.hero.subline);
   });
 
+  test('labels of the project page follow content', () => {
+    const labels = { ...content.sections.project, challenge: 'Problem', did: 'Done', next: 'Then' };
+    const html = renderProject({ ...content, sections: { ...content.sections, project: labels } }, 0);
+    expect(text(html)).toContain('Problem');
+    expect(text(html)).toContain('Done');
+    expect(text(html)).toContain('Then');
+    expect(text(html)).not.toContain('The challenge');
+  });
+
   test('escapes markup and quotes in text and attribute values', () => {
     const hostile: Content = {
       ...content,
       site: { title: 'A <b>"quoted"</b> title', description: 'x" onload="alert(1)' },
       hero: { ...content.hero, subline: '<img src=x onerror=alert(1)>', primary: { label: 'Go', href: '#a" onclick="b' } },
       writing: [{ date: 'Mar <2026>', title: '"Quotes" & <tags>', href: 'https://example.com/?a=1&b="2"' }],
+      projects: content.projects.map((project) => ({ ...project, title: '<i>x</i>', challenge: '<img src=y>' })),
     };
     const html = render(hostile);
+    const page = renderProject(hostile, 0);
     expect(html).not.toContain('<img');
+    expect(page).not.toContain('<img');
+    expect(page).not.toContain('<i>x</i>');
     expect(html).not.toContain('<b>"quoted');
     expect(html).not.toContain('onload="alert');
     expect(html).not.toContain('onclick="b');
@@ -309,35 +509,51 @@ describe('content as the single source', () => {
 describe('missing optional content', () => {
   const withoutOptionals: Content = {
     ...content,
-    hero: { ...content.hero, secondary: undefined },
-    projects: content.projects.map((project) => ({ ...project, context: undefined, links: undefined, tags: [] })),
+    hero: { ...content.hero, status: undefined, secondary: undefined },
+    projects: content.projects.map((project) => ({ ...project, context: undefined, links: undefined, related: undefined, tags: [] })),
     about: { ...content.about, career: undefined },
-    contact: { ...content.contact, cta: undefined, email: undefined },
+    contact: { ...content.contact, cta: undefined, email: undefined, consulting: undefined },
   };
   const html = render(withoutOptionals);
+  const page = renderProject(withoutOptionals, 0);
 
-  test('omits the secondary hero link, project links, tags, context and career link', () => {
-    expect(elements(sectionOf(html, 'about'), 'a')).toHaveLength(0);
-    expect(html).not.toContain('side-secondary');
-    expect(html).not.toContain('class="pl');
-    expect(html).not.toContain('class="tgs"');
-    expect(text(html)).not.toContain('· at Sorare');
+  test('omits the status badge, secondary hero link, career link and consulting', () => {
+    expect(html).not.toContain('class="status');
+    expect(links(html.match(/<section class="hero w">([\s\S]*?)<\/section>/)?.[1] ?? '')).toHaveLength(1);
+    expect(text(html)).not.toContain('Full career on LinkedIn');
+    expect(html).not.toContain('class="alt"');
+    expect(page).not.toContain('class="sm"');
   });
 
-  test('contact falls back to LinkedIn when there is no call to action and shows no email', () => {
+  test('a project page keeps only the facts it has', () => {
+    const facts = elements(page.match(/<dl[^>]*>([\s\S]*?)<\/dl>/)?.[0] ?? '', 'dt').map((term) => text(term.inner));
+    expect(facts).toEqual(['Years']);
+    expect(text(page)).not.toContain('· at Sorare');
+  });
+
+  test('contact falls back to LinkedIn when there is no call to action, on every page', () => {
     const cta = elements(elements(sectionOf(html, 'contact'), 'h2')[0]?.inner ?? '', 'a')[0];
-    expect(cta?.attributes.href).toBe('https://www.linkedin.com/in/kevin-budain/');
+    expect(text(cta?.inner ?? '')).toBe("Let's talk on LinkedIn →");
+    expect(cta?.attributes.href).toBe(content.profiles.linkedin);
+    expect(links(page.match(/<section class="cta">([\s\S]*?)<\/section>/)?.[1] ?? '')[0]?.[1]).toBe(content.profiles.linkedin);
     expect(html).not.toContain('mailto:');
   });
 
   test('never renders a bracketed placeholder or an empty link', () => {
-    expect(text(html)).not.toMatch(/\[[^\]]*\]/);
-    elements(html, 'a').forEach((link) => expect(text(link.inner)).not.toBe(''));
+    [html, page].forEach((output) => {
+      expect(text(output)).not.toMatch(/\[[^\]]*\]/);
+      elements(output, 'a').forEach((link) => expect(text(link.inner)).not.toBe(''));
+    });
   });
 
   test('shows the email as a link when one is provided', () => {
     const withEmail = render({ ...content, contact: { ...content.contact, email: 'hello@example.com' } });
     expect(elements(sectionOf(withEmail, 'contact'), 'a').map((link) => link.attributes.href)).toContain('mailto:hello@example.com');
+  });
+
+  test('a single project links to no next project', () => {
+    const single = renderProject({ ...content, projects: content.projects.slice(0, 1) }, 0);
+    expect(single).not.toContain('class="next');
   });
 });
 
@@ -346,42 +562,31 @@ describe('all page copy comes from content', () => {
     ...content,
     hero: { ...content.hero, name: 'Ada Lovelace', initials: 'AL', place: 'London', brandHint: 'to the top' },
     sections: {
-      projects: { title: 'Work', nav: 'Work nav' },
+      ...content.sections,
+      work: { title: 'Things', nav: 'Things nav', count: 'items' },
       about: { title: 'Me', nav: 'Me nav' },
-      writing: { title: 'Posts', nav: 'Posts nav', source: 'Dev.to', readLabel: 'Open' },
+      writing: { source: 'Dev.to' },
       contact: { nav: 'Hi nav', fallbackCtaLabel: 'Ping me' },
     },
     contact: { ...content.contact, cta: undefined },
   };
   const html = render(edited);
 
-  test('section titles follow content', () => {
-    expect(text(elements(sectionOf(html, 'projects'), 'h2')[0]?.inner ?? '')).toBe('Work');
+  test('section titles, counts and nav labels follow content', () => {
+    expect(text(elements(sectionOf(html, 'work'), 'h2')[0]?.inner ?? '')).toBe('Things');
+    expect(text(sectionOf(html, 'work'))).toContain('5 items');
     expect(text(elements(sectionOf(html, 'about'), 'h2')[0]?.inner ?? '')).toBe('Me');
-    expect(text(elements(sectionOf(html, 'writing'), 'h2')[0]?.inner ?? '')).toBe('Posts');
+    expect(links(elements(html, 'nav')[0]?.inner ?? '').map(([label]) => label)).toEqual(['Things nav', 'Me nav', 'Hi nav']);
   });
 
-  test('nav labels follow content', () => {
-    const nav = elements(html, 'nav')[0]?.inner ?? '';
-    expect(elements(nav, 'a').map((link) => text(link.inner))).toEqual(['01Work nav', '02Me nav', '03Posts nav', '04Hi nav']);
-  });
-
-  test('article source and read label follow content', () => {
-    const writing = sectionOf(html, 'writing');
-    expect(text(writing)).toContain('Dev.to · Mar 2026');
-    expect(text(writing)).toContain('Open');
-    expect(text(writing)).not.toContain('Read ↗');
-  });
-
-  test('fallback call to action label follows content', () => {
-    const cta = elements(elements(sectionOf(html, 'contact'), 'h2')[0]?.inner ?? '', 'a')[0];
-    expect(text(cta?.inner ?? '')).toBe('Ping me');
+  test('article source and fallback call to action follow content', () => {
+    expect(text(sectionOf(html, 'about'))).toContain('Dev.to · Mar 2026');
+    expect(text(elements(sectionOf(html, 'contact'), 'h2')[0]?.inner ?? '')).toBe('Ping me');
   });
 
   test('brand name, initials and place come from explicit fields', () => {
     expect(text(elements(html, 'header')[0]?.inner ?? '')).toContain('AL');
     expect(text(elements(html, 'header')[0]?.inner ?? '')).toContain('Ada Lovelace');
-    expect(text(html)).toContain('Ada Lovelace · London');
     expect(html).toContain('<span>London</span>');
   });
 });
@@ -390,11 +595,12 @@ describe('brand link accessible name', () => {
   const mark = (html: string) => elements(html, 'a').find((link) => link.attributes.class === 'mark');
 
   test('carries an aria-label so it stays named when its text is hidden by CSS', () => {
-    expect(mark(page)?.attributes['aria-label']).toBe('Kevin Budain, back to top');
+    expect(mark(home)?.attributes['aria-label']).toBe('Kevin Budain, home');
+    expect(mark(sorare)?.attributes['aria-label']).toBe('Kevin Budain, home');
   });
 
   test('escapes the label', () => {
     const html = render({ ...content, hero: { ...content.hero, name: 'A "B" <C>' } });
-    expect(html).toContain('aria-label="A &quot;B&quot; &lt;C&gt;, back to top"');
+    expect(html).toContain('aria-label="A &quot;B&quot; &lt;C&gt;, home"');
   });
 });

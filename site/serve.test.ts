@@ -13,6 +13,8 @@ beforeAll(() => {
   root = mkdtempSync(join(tmpdir(), 'serve-test-'));
   const dist = join(root, 'dist');
   mkdirSync(join(dist, 'fonts'), { recursive: true });
+  mkdirSync(join(dist, 'projects', 'demo'), { recursive: true });
+  writeFileSync(join(dist, 'projects', 'demo', 'index.html'), '<h1>demo</h1>');
   writeFileSync(join(dist, 'index.html'), '<h1>home</h1>');
   writeFileSync(join(dist, 'styles.css'), 'body{}');
   writeFileSync(join(dist, 'fonts', 'a.txt'), 'font');
@@ -37,6 +39,16 @@ describe('dev server request handling', () => {
     const response = await get('/');
     expect(response.status).toBe(200);
     expect(await response.text()).toBe('<h1>home</h1>');
+  });
+
+  test('serves the index.html of a folder path, as GitHub Pages does', async () => {
+    const response = await get('/projects/demo/');
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe('<h1>demo</h1>');
+  });
+
+  test('answers 404 for a folder without index.html', async () => {
+    expect((await get('/fonts/')).status).toBe(404);
   });
 
   test('answers 404 for a missing file', async () => {

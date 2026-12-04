@@ -2,49 +2,64 @@
 
 ## Problem
 
-Kevin Budain is an iOS tech lead who builds products end to end and is looking for a Tech Lead or Head of Mobile role. LinkedIn reads like a CV, hides most of it behind a sign-in wall and buries what he builds under a list of employers. A visitor has no single place that shows in seconds what he does, what he built and how to reach him.
+Kevin Budain is an iOS tech lead who builds products end to end and is looking for a lead or product builder role, open to short consulting on the side. LinkedIn reads like a CV, hides most of it behind a sign-in wall and buries what he builds under a list of employers. A visitor has no single place that shows in seconds what he does, what he built and how to reach him.
 
 ## Audience
 
-Recruiters and tech peers (engineers) looking at an iOS/Swift profile. Success is a click on a contact link (LinkedIn first).
+Recruiters and hiring managers first, then teams needing short iOS help, and tech peers (engineers) looking at an iOS/Swift profile. Success is a click on a contact link (LinkedIn first).
 
 ## Positioning
 
-A **showcase, not a CV**: Kevin is presented as a **product builder**. No employer timeline, no career stats, no downloadable CV. Companies appear only as the context of a project; a "Full career on LinkedIn" link covers the rest.
+A **showcase, not a CV**: Kevin is presented as a **product builder** and iOS tech lead. No employer timeline, no career stats, no downloadable CV. Companies appear only as the context of a project; a "Full career on LinkedIn" link covers the rest.
 
-## Page
+**What Kevin is looking for** is said at once and drives every call to action: a **lead or product builder role (CDI) first** (tech lead, head of mobile, AI-native product roles), **short iOS consulting second**. Every page leads to hiring first; consulting is offered next to it, never instead of it.
 
-One page, English only, animated. Fixed top bar jumping to Projects, About, Writing, Contact.
+## Navigation path
+
+A visitor always has a next step: home → project row → project page → "Hiring someone who ships like this? Let's talk" (LinkedIn), with "Ask about consulting" beside it and the next project below. The hero's main button goes straight to contact.
+
+## Pages
+
+English only, animated. Fixed top bar jumping to Work, About, Contact (from a project page, to those sections of the home page).
+
+### Home (`/`)
+
+Short enough to read in under three screens on a desktop and four on a phone.
 
 | Order | Section | Content |
 |---|---|---|
-| 1 | Hero | h1 "Product builder." (only h1), "Kevin Budain · Paris" above, one-line subline. Primary action "See my projects" (scrolls to projects), secondary "GitHub" |
-| 2 | Projects | Five numbered projects (below) |
-| 3 | About | Short statement in Kevin's voice (product first, then architecture) and "Full career on LinkedIn" |
-| 4 | Writing | Two Medium articles on SwiftUI navigation |
-| 5 | Judo | "Road to LA 2028." (professional judoka); large outline "LA 2028" (desktop) / "LA28" (phone) growing from the centre |
-| 6 | Contact | "Open to Tech Lead & Head of Mobile roles"; main action opens LinkedIn; LinkedIn, GitHub and Medium listed |
-| 7 | Footer | |
+| 1 | Hero | Status badge "Open to lead & product builder roles", h1 "Product builder." (only h1), one-line subline. Main button "Hiring? Let's talk" (to contact), secondary "See my work" |
+| 2 | Work | Five numbered project rows: meta line (kind, context, years), title, one-line summary, arrow. The whole row links to the project page |
+| 3 | About | Optional photo, short statement in Kevin's voice, one line of background, "How I work" (soft skills) and "What I do" (know-how) as two short lists, "Full career on LinkedIn", and the two Medium articles. Without a photo the text takes the whole width |
+| 4 | Judo | "Road to LA 2028." band (international judoka for Cameroon) |
+| 5 | Contact | "Hiring a product builder? Let's talk" (LinkedIn); LinkedIn, GitHub and Medium; beside it "Also available: short iOS consulting" with three offers |
+| 6 | Footer | |
+
+### Project page (`/projects/<slug>/`)
+
+One per project, same layout: back link, number and meta line, title (h1), lead; **The challenge**, **What I did**, **Results** (only when measured results are given); facts (context, years, keywords, links, related project); a call to action band (hiring, then consulting); link to the next project.
 
 ## Projects
 
-Each shows a meta line (kind, context, years), a description and tags, with the approved mockup copy.
+In this order, employer work first:
 
-1. **swift-routing**: open-source SwiftUI navigation library; links to its repository and the article explaining it.
-2. **Harness**: monorepo playground building one product across backend, web, iOS and Android with an AI-agent workflow; link to its repository.
-3. **Fantasy sports, with cards you own** (Sorare): iOS app for collecting and lining up digital player cards across football, NBA and MLB; one codebase for every sport, Swift 6, rewritten navigation.
-4. **A phone in your pocket** (Aircall): VoIP app built from scratch.
-5. **Voice, done right** (Async): voice app.
+1. **Fantasy sports, with cards you own** (Sorare): one iOS codebase for football, NBA and MLB, Swift 6, rewritten navigation.
+2. **A phone in your pocket** (Aircall): calling app from its first commit, PJSIP SDK, live in three months, rebuilt in SwiftUI.
+3. **Voice, done right** (Async): voice-first messaging app in SwiftUI, own recorder and player, Node.js backend.
+4. **swift-routing**: open-source SwiftUI navigation library; links to its repository and its story.
+5. **Harness**: monorepo playground building one product across backend, web, iOS and Android with an AI-agent workflow.
+
+Project pages only state facts Kevin gave. Results are left out until he provides measured figures.
 
 This site itself is not showcased.
 
 ## Contact and links
 
-LinkedIn is the primary contact and the link to the full career. No email is shown while none is provided. External links open in a new tab.
+LinkedIn is the primary contact, for hiring and for consulting, and the link to the full career. No email is shown while none is provided. External links open in a new tab.
 
 ## Visual direction
 
-Dojo: warm charcoal, cream text, light amber accent, heavy grotesque display type. Masked line reveals, drawn rule, rotating stamp, numbered project rows that fill amber (hover on pointer devices, scroll-driven on touch), a short amber load intro ("Product / builder.") lasting about 2.5 s that never blocks clicks.
+Dojo: warm charcoal, cream text, light amber accent, heavy grotesque display type. Masked line reveals, drawn rule, numbered project rows that fill amber (hover or keyboard focus on pointer devices, scroll-driven on touch), a short amber load intro ("Product / builder.") on the home page lasting about 2.5 s that never blocks clicks.
 
 ## Accessibility and motion
 
@@ -52,23 +67,26 @@ Dojo: warm charcoal, cream text, light amber accent, heavy grotesque display typ
 - Reduced motion: no intro, no rotation, no reveal, no fill; all content visible.
 - Without JavaScript or without scroll-driven animation, all content stays visible and every link works.
 - Real links, logical heading order, visible focus, decorative elements hidden from assistive tech.
-- Phone layout (390 px): no horizontal overflow, 20 px side margins (40 px on desktop), stamp hidden, project rows in one column, top bar in one row.
+- Phone layout (390 px): no horizontal overflow, 20 px side margins (40 px on desktop), project rows in one column, top bar in one row.
 
 ## Content management
 
-All content (projects, articles, links, about, contact) lives in one easy-to-edit source. A missing fact is hidden, never shown as a placeholder: no email, hide it; no article URL, link to the Medium profile; contact falls back to LinkedIn.
+All content (projects and their pages, articles, links, about, contact) lives in one easy-to-edit source. A missing fact is hidden, never shown as a placeholder: no email, hide it; no results, hide the Results block; no article URL, link to the Medium profile; contact falls back to LinkedIn.
 
-## SEO
+## SEO and GEO
 
-Title "Kevin Budain — Product Builder & iOS Tech Lead", English language, meta description and social preview tags describing Kevin as a product builder.
+- Home title "Kevin Budain — iOS Tech Lead & Product Builder"; each project page has its own title, description and canonical URL.
+- Structured data (JSON-LD): a `ProfilePage` about Kevin as a `Person` on the home page; a `CreativeWork` (or `SoftwareSourceCode` with its repository) by Kevin on each project page.
+- `sitemap.xml` lists every page; `robots.txt` points at it; `llms.txt` summarises Kevin, his projects and how to reach him for AI assistants.
 
 ## Out of scope
 
-- Blog or CMS, contact form or backend, analytics or tracking, multiple pages.
+- Blog or CMS, contact form or backend, analytics or tracking.
 - French version or language switch.
 - Employer timeline, career statistics, downloadable CV.
-- Photos, app screenshots or project images.
+- App screenshots or project images. The only photo is Kevin's own, optional, in About.
 - The other visual directions (A v1, A1 Keynote, A3 Instruments, B Xcode).
+- A freelance-first positioning (rates, booking page).
 
 ## Known limit
 
