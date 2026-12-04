@@ -848,6 +848,8 @@ describe('project title transition', () => {
     expect(served).toMatch(/\.top\{view-transition-name:top\}/);
     expect(served).toMatch(/\.intro\{view-transition-name:intro\}/);
     expect(served).toMatch(/::view-transition-new\(intro\)\{animation:none\}/);
+    expect(served).toMatch(/::view-transition-group\(top\)\{z-index:1\}/);
+    expect(served).toMatch(/::view-transition-group\(intro\)\{z-index:2\}/);
   });
 
   test('leaving a project page for a home section other than the list does not morph the title', () => {
