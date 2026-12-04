@@ -838,6 +838,18 @@ describe('project title transition', () => {
     expect(css).toMatch(/\.next b\{[^}]*display:flex;align-items:flex-end;justify-content:flex-end;gap:\.25em/);
   });
 
+  test('morphing titles hug their text, so old and new snapshot boxes have matching shapes', () => {
+    expect(css).toMatch(/\.ph h1\{[^}]*width:fit-content/);
+    expect(css).toMatch(/\.pj h3\{[^}]*width:fit-content/);
+  });
+
+  test('the sticky header and the intro curtain get their own groups so they paint above the titles', () => {
+    const served = servedStylesheet(css, slugs);
+    expect(served).toMatch(/\.top\{view-transition-name:top\}/);
+    expect(served).toMatch(/\.intro\{view-transition-name:intro\}/);
+    expect(served).toMatch(/::view-transition-new\(intro\)\{animation:none\}/);
+  });
+
   test('leaving a project page for a home section other than the list does not morph the title', () => {
     expect(css).toContain(
       'body:has(a[href^="../../#"]:not([href$="#work"]):is(:hover,:focus-visible,:active)) .ph h1{view-transition-name:none}',
