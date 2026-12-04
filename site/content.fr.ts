@@ -125,8 +125,15 @@ export const french = ({ siteUrl, name, initials, profiles, slugs, repositories 
       summary: 'Une navigation type-safe pour SwiftUI, née d’un vrai besoin chez Sorare.',
       lead: 'Un package Swift open source pour une navigation type-safe dans SwiftUI. Né d’un vrai besoin chez Sorare.',
       challenge:
-        'Quand une app SwiftUI grandit, sa navigation devient difficile à suivre, à atteindre par deep link et à tester.',
-      did: ['Des routes typées, avec des routeurs pour les onglets et les split views.', 'Les deep links.', 'Des helpers de test pour les parcours de navigation.'],
+        'Plus une app SwiftUI grandit, plus sa navigation devient difficile à suivre, à tester et à ouvrir depuis un deep link.',
+      did: [
+        'Des routes typées.',
+        'Un routeur par NavigationStack.',
+        'Un TabRouter pour gérer une tab bar.',
+        'La gestion des deep links.',
+        'Des macros Swift.',
+        'Une bibliothèque de test associée.',
+      ],
       tags: ['Swift', 'SwiftUI', 'Deep links'],
       links: [
         { label: 'GitHub ↗', href: repositories.swiftRouting },
@@ -136,7 +143,7 @@ export const french = ({ siteUrl, name, initials, profiles, slugs, repositories 
       seo: {
         title: 'swift-routing : une navigation type-safe pour SwiftUI',
         description:
-          'swift-routing, un package Swift open source de Kevin Budain : routes typées, routeurs pour les onglets et les split views, deep links et helpers de test pour la navigation SwiftUI.',
+          'swift-routing, un package Swift open source de Kevin Budain : routes typées, un routeur par NavigationStack, un TabRouter pour la tab bar, deep links, macros Swift et une bibliothèque de test pour la navigation SwiftUI.',
       },
     },
     {

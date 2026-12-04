@@ -117,7 +117,14 @@ export const english = ({ siteUrl, name, initials, profiles, slugs, repositories
       summary: 'Type-safe navigation for SwiftUI, born from a real need at Sorare.',
       lead: 'An open-source Swift package for type-safe navigation in SwiftUI. Born from a real need at Sorare.',
       challenge: 'As a SwiftUI app grows, its navigation gets hard to follow, to deep link into and to test.',
-      did: ['Typed routes, with tab and split-view routers.', 'Deep links.', 'Test helpers for navigation flows.'],
+      did: [
+        'Typed routes, with tab and split-view routers.',
+        'Deep links.',
+        'Test helpers for navigation flows.',
+        'One router per NavigationStack.',
+        'A TabRouter for a tab bar.',
+        'Swift macros.',
+      ],
       tags: ['Swift', 'SwiftUI', 'Deep links'],
       links: [
         { label: 'GitHub ↗', href: repositories.swiftRouting },

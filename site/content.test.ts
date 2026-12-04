@@ -154,6 +154,19 @@ describe('French copy', () => {
     ]);
   });
 
+  test('lists what swift-routing offers, in natural French', () => {
+    const routing = fr.projects.find((project) => project.slug === shared.slugs.swiftRouting);
+    expect(routing?.challenge).toBe('Plus une app SwiftUI grandit, plus sa navigation devient difficile à suivre, à tester et à ouvrir depuis un deep link.');
+    expect(routing?.did).toEqual([
+      'Des routes typées.',
+      'Un routeur par NavigationStack.',
+      'Un TabRouter pour gérer une tab bar.',
+      'La gestion des deep links.',
+      'Des macros Swift.',
+      'Une bibliothèque de test associée.',
+    ]);
+  });
+
   test('puts a non-breaking space before French double punctuation', () => {
     for (const [path, text] of strings(fr)) {
       expect(text, path).not.toMatch(/\S [:;?!»]/);
