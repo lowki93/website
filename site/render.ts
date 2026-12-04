@@ -122,8 +122,8 @@ const renderHeader = (site: Site, { lang, subpath }: Place) => {
     ['contact', sections.contact.nav],
   ].map(([id, label]) => `<a href="${root}#${id}">${escapeHtml(label ?? '')}</a>`);
   const brandLabel = escapeHtml(`${hero.name}, ${hero.brandHint}`);
-  const brandHref = root === '' ? '#top' : root;
-  const switchHref = relativePath(from, pagePath(twin.language.code, subpath));
+  const brandHref = `${root}#top`;
+  const switchHref = `${relativePath(from, pagePath(twin.language.code, subpath))}#top`;
   const switchLink = `<a class="lang mono" href="${switchHref}" hreflang="${twin.language.code}" lang="${twin.language.code}" aria-label="${escapeHtml(`${twin.language.short}, ${twin.language.name}`)}">${escapeHtml(twin.language.short)}</a>`;
   return [
     '<header class="top">',

@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { content, site } from './content.ts';
 import type { Content, Lang } from './content.ts';
 import { pages, relativePath, render, renderProject } from './render.ts';
@@ -421,7 +423,14 @@ describe('project page', () => {
       ['Contact', '../../#contact'],
     ]);
     expect(links(sorare)).toContainEqual(['← All work', '../../#work']);
-    expect(elements(sorare, 'a').find((link) => link.attributes.class === 'mark')?.attributes.href).toBe('../../');
+    expect(elements(sorare, 'a').find((link) => link.attributes.class === 'mark')?.attributes.href).toBe('../../#top');
+  });
+
+  test('brand link of every project page returns to the home top, so the intro does not replay', () => {
+    projectPages.forEach((html) => {
+      const brand = elements(html, 'a').find((link) => link.attributes.class === 'mark')?.attributes.href ?? '';
+      expect(brand).toMatch(/^(\.\.\/)+#top$/);
+    });
   });
 
   test('has no intro curtain', () => {
@@ -486,6 +495,13 @@ describe('links', () => {
         }
       });
     });
+  });
+});
+
+describe('intro curtain', () => {
+  test('stylesheet hides the intro when the page is opened on an anchor', () => {
+    const css = readFileSync(join(import.meta.dir, 'styles.css'), 'utf8');
+    expect(css).toMatch(/\.dj:has\(:target\)\s+\.intro\s*\{\s*display:\s*none/);
   });
 });
 
@@ -718,6 +734,7 @@ describe('language switch', () => {
   test('its href resolves to the same page in the other language', () => {
     all.forEach(([lang, path, html]) => {
       const href = switches(html)[0]?.attributes.href ?? '';
+      expect(href.endsWith('#top')).toBe(true);
       const url = new URL(href, `https://site.test/${path}`);
       const resolved = `${url.pathname.slice(1)}index.html`;
       const twin = lang === 'fr' ? `en/${path}` : path.replace(/^en\//, '');
